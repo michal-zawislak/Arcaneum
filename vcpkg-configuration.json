@@ -1,0 +1,17 @@
+{
+    "default-registry": {
+        "kind": "git",
+        "baseline": "e847a87ca2cf996c461f2c9d58f7ed0c53872649",
+        "repository": "https://github.com/microsoft/vcpkg"
+    },
+    "registries": [
+        {
+            "kind": "git",
+            "repository": "https://github.com/michal-zawislak/vcpkg-registry",
+            "baseline": "550a617e246ef1063da6d95bc1be87629d014c72",
+            "packages": [
+                "mz-cmake-helpers"
+            ]
+        }
+    ]
+}

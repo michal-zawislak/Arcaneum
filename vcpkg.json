@@ -1,0 +1,8 @@
+{
+    "dependencies": [
+        {
+            "name": "mz-cmake-helpers",
+            "host": true
+        }
+    ]
+}
