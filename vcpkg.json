@@ -18,5 +18,13 @@
             "name": "qtdeclarative",
             "default-features": false
         }
-    ]
+    ],
+    "features": {
+        "tests": {
+            "description": "Unit tests",
+            "dependencies": [
+                "gtest"
+            ]
+        }
+    }
 }

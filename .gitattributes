@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# vcpkg compiles Qt again when one byte of the triplet changes
+cmake/triplets/*.cmake text eol=lf

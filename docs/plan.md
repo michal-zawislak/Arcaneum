@@ -24,6 +24,7 @@
 
 - [ ] S001 Targets and checks on Windows
 - [ ] S002 The same targets and checks on Ubuntu
+- [x] S001 Targets and checks on Windows
 - [ ] S003 Value `Title`
 - [ ] S004 Value `FolderName`
 - [ ] S005 Aggregate `Arcanum`, first part
@@ -239,7 +240,7 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - [ ] a file in `application` that uses a type of `adapters` does not build
 - Done when:
   - [ ] a file of the target `window` uses a type of the target `domain`, and both build with the module system that the developer selected (architecture.md, section 6)
-  - [ ] the project is in a git repository, because the steps after this one are reviewed as commits
+  - [x] the project is in a git repository, because the steps after this one are reviewed as commits
 
 ### S002 The same targets and checks on Ubuntu
 - Requirements: CON-01

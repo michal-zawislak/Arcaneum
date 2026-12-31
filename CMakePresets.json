@@ -1,0 +1,227 @@
+{
+    "version": 10,
+    "cmakeMinimumRequired": {
+        "major": 4,
+        "minor": 5,
+        "patch": 1
+    },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja Multi-Config",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "installDir": "${sourceDir}/build/package/Arcaneum",
+            "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            },
+            "architecture": {
+                "value": "x64",
+                "strategy": "external"
+            },
+            "toolset": {
+                "value": "host=x64",
+                "strategy": "external"
+            },
+            "warnings": {
+                "dev": true,
+                "deprecated": true
+            },
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "cl",
+                "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
+                "CMAKE_LINK_WARNING_AS_ERROR": "ON",
+                "CMAKE_COLOR_DIAGNOSTICS": "ON",
+                "VCPKG_APPLOCAL_DEPS": "OFF",
+                "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed",
+                "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+                "VCPKG_TARGET_TRIPLET": "x64-windows-qt",
+                "VCPKG_HOST_TRIPLET": "x64-windows-qt"
+            }
+        },
+        {
+            "name": "msvc",
+            "displayName": "MSVC",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Coverage"
+            }
+        },
+        {
+            "name": "msvc-asan",
+            "$comment": "The packages are built without AddressSanitizer, so the annotations of std::string and std::vector are off. Otherwise the linker refuses the mix.",
+            "displayName": "MSVC AddressSanitizer: memory errors",
+            "inherits": "base",
+            "environment": {
+                "CXXFLAGS": "/fsanitize=address /D_DISABLE_STL_ANNOTATION"
+            },
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug",
+                "CMAKE_MSVC_RUNTIME_CHECKS": "",
+                "CMAKE_EXE_LINKER_FLAGS_DEBUG": "/debug /INCREMENTAL:NO"
+            }
+        },
+        {
+            "name": "msvc-analyze",
+            "displayName": "MSVC code analysis: static analysis",
+            "inherits": "base",
+            "environment": {
+                "CXXFLAGS": "/analyze /analyze:external-"
+            },
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "msvc-debug",
+            "displayName": "MSVC Debug",
+            "configurePreset": "msvc",
+            "configuration": "Debug"
+        },
+        {
+            "name": "msvc-release",
+            "displayName": "MSVC Release",
+            "configurePreset": "msvc",
+            "configuration": "Release"
+        },
+        {
+            "name": "msvc-asan",
+            "displayName": "MSVC AddressSanitizer: memory errors",
+            "configurePreset": "msvc-asan",
+            "configuration": "Debug"
+        },
+        {
+            "name": "msvc-analyze",
+            "displayName": "MSVC code analysis: static analysis",
+            "configurePreset": "msvc-analyze",
+            "configuration": "Debug"
+        },
+        {
+            "name": "msvc-coverage",
+            "displayName": "MSVC coverage: report in build/msvc/coverage/coverage.xml",
+            "configurePreset": "msvc",
+            "configuration": "Coverage",
+            "targets": [
+                "coverage"
+            ]
+        },
+        {
+            "name": "format",
+            "displayName": "Format check",
+            "configurePreset": "msvc",
+            "configuration": "Debug",
+            "targets": [
+                "format-check"
+            ]
+        },
+        {
+            "name": "package",
+            "displayName": "Package: what the user gets, as a folder",
+            "configurePreset": "msvc",
+            "configuration": "Release",
+            "targets": [
+                "install"
+            ]
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "test-base",
+            "hidden": true,
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "jobs": 8
+            }
+        },
+        {
+            "name": "msvc-debug",
+            "displayName": "MSVC Debug",
+            "inherits": "test-base",
+            "configurePreset": "msvc",
+            "configuration": "Debug"
+        },
+        {
+            "name": "msvc-release",
+            "displayName": "MSVC Release",
+            "inherits": "test-base",
+            "configurePreset": "msvc",
+            "configuration": "Release"
+        },
+        {
+            "name": "msvc-asan",
+            "displayName": "MSVC AddressSanitizer: memory errors",
+            "inherits": "test-base",
+            "configurePreset": "msvc-asan",
+            "configuration": "Debug"
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "msvc-debug",
+            "displayName": "MSVC Debug: build and test",
+            "steps": [
+                { "type": "configure", "name": "msvc" },
+                { "type": "build", "name": "msvc-debug" },
+                { "type": "test", "name": "msvc-debug" }
+            ]
+        },
+        {
+            "name": "msvc-release",
+            "displayName": "MSVC Release: build and test",
+            "steps": [
+                { "type": "configure", "name": "msvc" },
+                { "type": "build", "name": "msvc-release" },
+                { "type": "test", "name": "msvc-release" }
+            ]
+        },
+        {
+            "name": "msvc-asan",
+            "displayName": "MSVC AddressSanitizer: memory errors in the tests",
+            "steps": [
+                { "type": "configure", "name": "msvc-asan" },
+                { "type": "build", "name": "msvc-asan" },
+                { "type": "test", "name": "msvc-asan" }
+            ]
+        },
+        {
+            "name": "msvc-analyze",
+            "displayName": "MSVC code analysis: static analysis",
+            "steps": [
+                { "type": "configure", "name": "msvc-analyze" },
+                { "type": "build", "name": "msvc-analyze" }
+            ]
+        },
+        {
+            "name": "msvc-coverage",
+            "displayName": "MSVC coverage: report in build/msvc/coverage/coverage.xml",
+            "steps": [
+                { "type": "configure", "name": "msvc" },
+                { "type": "build", "name": "msvc-coverage" }
+            ]
+        },
+        {
+            "name": "format",
+            "displayName": "Format check",
+            "steps": [
+                { "type": "configure", "name": "msvc" },
+                { "type": "build", "name": "format" }
+            ]
+        },
+        {
+            "name": "package",
+            "displayName": "Package: what the user gets, as a folder",
+            "steps": [
+                { "type": "configure", "name": "msvc" },
+                { "type": "build", "name": "package" }
+            ]
+        }
+    ]
+}
