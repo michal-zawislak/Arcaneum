@@ -11,8 +11,23 @@
             "hidden": true,
             "generator": "Ninja Multi-Config",
             "binaryDir": "${sourceDir}/build/${presetName}",
-            "installDir": "${sourceDir}/build/package/Arcaneum",
             "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+            "warnings": {
+                "dev": true,
+                "deprecated": true
+            },
+            "cacheVariables": {
+                "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
+                "CMAKE_LINK_WARNING_AS_ERROR": "ON",
+                "CMAKE_COLOR_DIAGNOSTICS": "ON",
+                "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets"
+            }
+        },
+        {
+            "name": "windows",
+            "hidden": true,
+            "inherits": "base",
+            "installDir": "${sourceDir}/build/package/Arcaneum",
             "condition": {
                 "type": "equals",
                 "lhs": "${hostSystemName}",
@@ -26,26 +41,38 @@
                 "value": "host=x64",
                 "strategy": "external"
             },
-            "warnings": {
-                "dev": true,
-                "deprecated": true
-            },
             "cacheVariables": {
                 "CMAKE_CXX_COMPILER": "cl",
-                "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
-                "CMAKE_LINK_WARNING_AS_ERROR": "ON",
-                "CMAKE_COLOR_DIAGNOSTICS": "ON",
                 "VCPKG_APPLOCAL_DEPS": "OFF",
                 "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed",
-                "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
                 "VCPKG_TARGET_TRIPLET": "x64-windows-qt",
                 "VCPKG_HOST_TRIPLET": "x64-windows-qt"
             }
         },
         {
+            "name": "linux",
+            "$comment": "vcpkg compiles the packages with CC and CXX. It would also use CXXFLAGS, so the flags of the sanitizers are in CMAKE_CXX_FLAGS.",
+            "hidden": true,
+            "inherits": "base",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "environment": {
+                "CC": "clang-23",
+                "CXX": "clang++-23"
+            },
+            "cacheVariables": {
+                "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed-linux",
+                "VCPKG_TARGET_TRIPLET": "x64-linux-qt",
+                "VCPKG_HOST_TRIPLET": "x64-linux-qt"
+            }
+        },
+        {
             "name": "msvc",
             "displayName": "MSVC",
-            "inherits": "base",
+            "inherits": "windows",
             "cacheVariables": {
                 "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Coverage"
             }
@@ -54,7 +81,7 @@
             "name": "msvc-asan",
             "$comment": "The packages are built without AddressSanitizer, so the annotations of std::string and std::vector are off. Otherwise the linker refuses the mix.",
             "displayName": "MSVC AddressSanitizer: memory errors",
-            "inherits": "base",
+            "inherits": "windows",
             "environment": {
                 "CXXFLAGS": "/fsanitize=address /D_DISABLE_STL_ANNOTATION"
             },
@@ -67,12 +94,49 @@
         {
             "name": "msvc-analyze",
             "displayName": "MSVC code analysis: static analysis",
-            "inherits": "base",
+            "inherits": "windows",
             "environment": {
                 "CXXFLAGS": "/analyze /analyze:external-"
             },
             "cacheVariables": {
                 "CMAKE_CONFIGURATION_TYPES": "Debug"
+            }
+        },
+        {
+            "name": "clang",
+            "displayName": "Clang",
+            "inherits": "linux",
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+            }
+        },
+        {
+            "name": "clang-asan",
+            "displayName": "Clang AddressSanitizer and UndefinedBehaviorSanitizer: memory errors and undefined behaviour",
+            "inherits": "linux",
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug",
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+            }
+        },
+        {
+            "name": "clang-tsan",
+            "displayName": "Clang ThreadSanitizer: data races",
+            "inherits": "linux",
+            "cacheVariables": {
+                "CMAKE_CONFIGURATION_TYPES": "Debug",
+                "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer"
+            }
+        },
+        {
+            "name": "clang-tidy",
+            "$comment": "With more than one configuration, clang-tidy would check each file once for each of them.",
+            "displayName": "clang-tidy: static analysis",
+            "inherits": "linux",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_CLANG_TIDY": "clang-tidy-23;-p;${sourceDir}/build/${presetName}"
             }
         }
     ],
@@ -127,6 +191,35 @@
             "targets": [
                 "install"
             ]
+        },
+        {
+            "name": "clang-debug",
+            "displayName": "Clang Debug",
+            "configurePreset": "clang",
+            "configuration": "Debug"
+        },
+        {
+            "name": "clang-release",
+            "displayName": "Clang Release",
+            "configurePreset": "clang",
+            "configuration": "Release"
+        },
+        {
+            "name": "clang-asan",
+            "displayName": "Clang AddressSanitizer and UndefinedBehaviorSanitizer: memory errors and undefined behaviour",
+            "configurePreset": "clang-asan",
+            "configuration": "Debug"
+        },
+        {
+            "name": "clang-tsan",
+            "displayName": "Clang ThreadSanitizer: data races",
+            "configurePreset": "clang-tsan",
+            "configuration": "Debug"
+        },
+        {
+            "name": "clang-tidy",
+            "displayName": "clang-tidy: static analysis",
+            "configurePreset": "clang-tidy"
         }
     ],
     "testPresets": [
@@ -161,6 +254,46 @@
             "inherits": "test-base",
             "configurePreset": "msvc-asan",
             "configuration": "Debug"
+        },
+        {
+            "name": "clang-debug",
+            "displayName": "Clang Debug",
+            "inherits": "test-base",
+            "configurePreset": "clang",
+            "configuration": "Debug"
+        },
+        {
+            "name": "clang-release",
+            "displayName": "Clang Release",
+            "inherits": "test-base",
+            "configurePreset": "clang",
+            "configuration": "Release"
+        },
+        {
+            "name": "clang-asan",
+            "displayName": "Clang AddressSanitizer and UndefinedBehaviorSanitizer: memory errors and undefined behaviour",
+            "inherits": "test-base",
+            "configurePreset": "clang-asan",
+            "configuration": "Debug",
+            "environment": {
+                "UBSAN_OPTIONS": "print_stacktrace=1"
+            }
+        },
+        {
+            "name": "clang-tsan",
+            "$comment": "Qt is compiled without ThreadSanitizer, which then reports data races that do not exist.",
+            "displayName": "Clang ThreadSanitizer: data races, without the tests with the label qt",
+            "inherits": "test-base",
+            "configurePreset": "clang-tsan",
+            "configuration": "Debug",
+            "environment": {
+                "TSAN_OPTIONS": "halt_on_error=1:second_deadlock_stack=1"
+            },
+            "filter": {
+                "exclude": {
+                    "label": "^qt$"
+                }
+            }
         }
     ],
     "workflowPresets": [
@@ -221,6 +354,50 @@
             "steps": [
                 { "type": "configure", "name": "msvc" },
                 { "type": "build", "name": "package" }
+            ]
+        },
+        {
+            "name": "clang-debug",
+            "displayName": "Clang Debug: build and test",
+            "steps": [
+                { "type": "configure", "name": "clang" },
+                { "type": "build", "name": "clang-debug" },
+                { "type": "test", "name": "clang-debug" }
+            ]
+        },
+        {
+            "name": "clang-release",
+            "displayName": "Clang Release: build and test",
+            "steps": [
+                { "type": "configure", "name": "clang" },
+                { "type": "build", "name": "clang-release" },
+                { "type": "test", "name": "clang-release" }
+            ]
+        },
+        {
+            "name": "clang-asan",
+            "displayName": "Clang AddressSanitizer and UndefinedBehaviorSanitizer: memory errors and undefined behaviour in the tests",
+            "steps": [
+                { "type": "configure", "name": "clang-asan" },
+                { "type": "build", "name": "clang-asan" },
+                { "type": "test", "name": "clang-asan" }
+            ]
+        },
+        {
+            "name": "clang-tsan",
+            "displayName": "Clang ThreadSanitizer: data races in the tests without Qt",
+            "steps": [
+                { "type": "configure", "name": "clang-tsan" },
+                { "type": "build", "name": "clang-tsan" },
+                { "type": "test", "name": "clang-tsan" }
+            ]
+        },
+        {
+            "name": "clang-tidy",
+            "displayName": "clang-tidy: static analysis",
+            "steps": [
+                { "type": "configure", "name": "clang-tidy" },
+                { "type": "build", "name": "clang-tidy" }
             ]
         }
     ]

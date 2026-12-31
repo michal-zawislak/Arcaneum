@@ -8,10 +8,33 @@
             "name": "qtbase",
             "default-features": false,
             "features": [
+                {
+                    "name": "dbus",
+                    "platform": "linux"
+                },
+                {
+                    "name": "fontconfig",
+                    "platform": "linux"
+                },
                 "gui",
                 "harfbuzz",
+                {
+                    "name": "opengl",
+                    "platform": "linux"
+                },
                 "png",
-                "windeployqt"
+                {
+                    "name": "windeployqt",
+                    "platform": "windows"
+                },
+                {
+                    "name": "xcb",
+                    "platform": "linux"
+                },
+                {
+                    "name": "xcb-xlib",
+                    "platform": "linux"
+                }
             ]
         },
         {

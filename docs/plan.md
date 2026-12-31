@@ -22,9 +22,8 @@
 
 **Phase 1: Walking skeleton**
 
-- [ ] S001 Targets and checks on Windows
-- [ ] S002 The same targets and checks on Ubuntu
 - [x] S001 Targets and checks on Windows
+- [x] S002 The same targets and checks on Ubuntu
 - [ ] S003 Value `Title`
 - [ ] S004 Value `FolderName`
 - [ ] S005 Aggregate `Arcanum`, first part
@@ -251,7 +250,7 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
 - Tests:
   - [ ] all test programs pass on Ubuntu 24.04
 - Done when:
-  - [ ] the README says which packages Ubuntu needs, and how to start the checks on both systems
+  - [x] the README says which packages Ubuntu needs, and how to start the checks on both systems
 
 ### S003 Value `Title`
 - Requirements: FR-20, FR-31

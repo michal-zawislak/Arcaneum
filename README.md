@@ -39,3 +39,66 @@ Arcaneum is for the game master only. It has no view for the players and no shar
 ## Technology
 
 Arcaneum is written in C++23 with Qt Quick, for Windows 11 and Ubuntu 24.04. The [docs](docs/) folder contains the requirements, the user interface design, the architecture and the plan.
+
+## Build and check
+
+Both systems need CMake 4.5.1 or newer, Ninja, Git and [vcpkg](https://github.com/microsoft/vcpkg). The environment variable `VCPKG_ROOT` must contain the path of the vcpkg folder.
+
+The first configure compiles Qt, which can take an hour on each system. After that, Qt comes from the cache of vcpkg.
+
+### Windows 11
+
+Install Visual Studio 2026 with the workload "Desktop development with C++", and `clang-format` for the format check. Then start a check in the "x64 Native Tools Command Prompt":
+
+```sh
+cmake --workflow --preset msvc-debug
+```
+
+If Visual Studio contains its own vcpkg, this prompt changes `VCPKG_ROOT` to it. Set the variable back first, or Qt is compiled again.
+
+### Ubuntu 24.04
+
+Clang 23 comes from [apt.llvm.org](https://apt.llvm.org), and the standard library of GCC 16 from the package source `ppa:ubuntu-toolchain-r/test`. Add both sources, then install:
+
+```sh
+# Compiler, static analysis and sanitizers
+sudo apt install clang-23 clang-tidy-23 libclang-rt-23-dev llvm-23 libstdc++-16-dev
+
+# Tools that vcpkg needs
+sudo apt install autoconf autoconf-archive automake curl git libtool make ninja-build pkg-config tar unzip zip
+
+# Libraries for windows and OpenGL, which vcpkg leaves to the system
+sudo apt install libgl-dev libx11-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev \
+    libxcb1-dev libxcb-cursor-dev libxcb-glx0-dev libxcb-icccm4-dev libxcb-image0-dev \
+    libxcb-keysyms1-dev libxcb-randr0-dev libxcb-render0-dev libxcb-render-util0-dev \
+    libxcb-shape0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-util-dev libxcb-xfixes0-dev \
+    libxcb-xinput-dev libxcb-xkb-dev
+```
+
+The CMake of Ubuntu 24.04 is too old, so install it from [cmake.org](https://cmake.org/download/). Set `VCPKG_ROOT` in `~/.profile`. Then start a check:
+
+```sh
+cmake --workflow --preset clang-debug
+```
+
+To start it in WSL from a Windows prompt in the project folder, use a login shell, because only a login shell reads `~/.profile`:
+
+```sh
+wsl -- bash -lc "cmake --workflow --preset clang-debug"
+```
+
+### All checks
+
+`cmake --list-presets=workflow` shows the checks of the current system.
+
+| Check | Windows 11 | Ubuntu 24.04 |
+|---|---|---|
+| Build and test, Debug | `msvc-debug` | `clang-debug` |
+| Build and test, Release | `msvc-release` | `clang-release` |
+| Memory errors | `msvc-asan` | `clang-asan` |
+| Undefined behaviour | – | `clang-asan` |
+| Data races, in the tests without Qt | – | `clang-tsan` |
+| Static analysis | `msvc-analyze` | `clang-tidy` |
+| Format | `format` | – |
+
+ThreadSanitizer reports data races that do not exist when it runs with a Qt that was compiled without it. So each test program that uses Qt has the CTest label `qt`, and `clang-tsan` leaves it out.
