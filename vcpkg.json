@@ -3,6 +3,20 @@
         {
             "name": "mz-cmake-helpers",
             "host": true
+        },
+        {
+            "name": "qtbase",
+            "default-features": false,
+            "features": [
+                "gui",
+                "harfbuzz",
+                "png",
+                "windeployqt"
+            ]
+        },
+        {
+            "name": "qtdeclarative",
+            "default-features": false
         }
     ]
 }
