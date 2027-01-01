@@ -4,8 +4,8 @@
 #include "memory_arcanum_store.hpp"
 
 import std;
+import arcaneum.application.ports;
 import arcaneum.domain;
-import arcaneum.application;
 
 namespace arcaneum::application::test {
 

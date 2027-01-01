@@ -1,4 +1,4 @@
-export module arcaneum.application:background_runner;
+export module arcaneum.application.ports:background_runner;
 
 import std;
 

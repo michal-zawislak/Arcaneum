@@ -1,4 +1,4 @@
-export module arcaneum.application:arcanum_store;
+export module arcaneum.application.ports:arcanum_store;
 
 import std;
 import arcaneum.domain;

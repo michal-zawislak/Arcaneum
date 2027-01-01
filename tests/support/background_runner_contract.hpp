@@ -3,7 +3,7 @@
 #include <gtest/gtest.h>
 
 import std;
-import arcaneum.application;
+import arcaneum.application.ports;
 
 namespace arcaneum::application::test {
 
