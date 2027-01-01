@@ -35,7 +35,7 @@
 - [x] S172 Use case `GetArcanum`, first part
 - [x] S173 Use case `OpenArcanum`, first part
 - [x] S010 Adapter `JsonArcanumStore`, first part
-- [ ] S011 Adapter `WorkerRunner`
+- [x] S011 Adapter `WorkerRunner`
 - [ ] S012 Renderer: `SkyItem` draws one crystal
 - [ ] S013 Measurement: 50 crystals
 - [ ] S014 Window, first part: name and crystal
@@ -427,9 +427,9 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - stop: finish(), and then the thread ends. The destructor does the same.
   - an exception in a work ends the program with a line in the log, because it is a bug
 - Tests:
-  - [ ] all contract tests of `BackgroundRunner`
-  - [ ] the destructor waits for the running work and for the works in the queue
-  - [ ] no data race in ThreadSanitizer with 1,000 works
+  - [x] all contract tests of `BackgroundRunner`
+  - [x] the destructor waits for the running work and for the works in the queue
+  - [x] no data race in ThreadSanitizer with 1,000 works
 
 ### S012 Renderer: `SkyItem` draws one crystal
 - Requirements: CON-01, QR-07
