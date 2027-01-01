@@ -7,6 +7,7 @@ target_sources(arcaneum_application_use_cases
         FILES
             application_use_cases.cppm
             create_arcanum.cppm
+            get_arcanum.cppm
 )
 
 target_link_libraries(arcaneum_application_use_cases

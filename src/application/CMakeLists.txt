@@ -12,6 +12,7 @@ target_sources(arcaneum_application
         FILES
             application.cppm
             interactors/create_arcanum.cppm
+            interactors/get_arcanum.cppm
             services/arcanum_session.cppm
 )
 

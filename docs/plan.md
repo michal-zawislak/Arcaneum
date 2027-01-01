@@ -32,7 +32,7 @@
 - [x] S007 Port `BackgroundRunner`
 - [x] S008 Service `ArcanumSession`, first part
 - [x] S009 Use case `CreateArcanum`
-- [ ] S172 Use case `GetArcanum`, first part
+- [x] S172 Use case `GetArcanum`, first part
 - [ ] S173 Use case `OpenArcanum`, first part
 - [ ] S010 Adapter `JsonArcanumStore`, first part
 - [ ] S011 Adapter `WorkerRunner`
@@ -381,8 +381,8 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - used only on the application thread
   - S092 adds the sigils, the seeds, the colours and the clipboard
 - Tests:
-  - [ ] "Drowned Coast" is open in `D:\Games\Drowned Coast`: the result has this name and this folder
-  - [ ] "North Coast" is opened after that: a new result has its name and its folder, and the first result is as before
+  - [x] "Drowned Coast" is open in `D:\Games\Drowned Coast`: the result has this name and this folder
+  - [x] "North Coast" is opened after that: a new result has its name and its folder, and the first result is as before
 
 ### S173 Use case `OpenArcanum`, first part
 - Requirements: FR-26, FR-31, FR-33
