@@ -26,7 +26,7 @@
 - [x] S002 The same targets and checks on Ubuntu
 - [x] S003 Value `Title`
 - [x] S171 CI with GitHub Actions
-- [ ] S004 Value `FolderName`
+- [x] S004 Value `FolderName`
 - [ ] S005 Aggregate `Arcanum`, first part
 - [ ] S006 Port `ArcanumStore`, first part
 - [ ] S007 Port `BackgroundRunner`
@@ -287,13 +287,14 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
 - Depends on: S003 (`Title`)
 - Definition:
   - the name of the folder of an arcanum, permitted on Windows and on Linux
-  - for(title): each of `< > : " / \ | ? *` and each control character becomes `-`. Points and spaces at the end are removed. If nothing stays, the result is `Arcanum`. The names that Windows reserves (CON, PRN, AUX, NUL, COM1 to COM9, LPT1 to LPT9, in any letter case, also before a point) get `-` at the end. The result is cut to 80 characters.
+  - for(title): each of `< > : " / \ | ? *` and each control character becomes a space. Each group of spaces becomes one space. Spaces at the start, and points and spaces at the end, are removed. If nothing stays, the result is `Arcanum`. The names that Windows reserves (CON, PRN, AUX, NUL, COM1 to COM9, LPT1 to LPT9, in any letter case, also before a point) get `-` directly after them, thus `nul.txt` becomes `nul-.txt`. The result is cut to 80 characters and to 255 bytes, the limit of Linux, without a part of a character. The cut name also has no points and spaces at the end.
   - errors: none, each title has a result
 - Tests:
-  - [ ] "Curse: the mill?" gives "Curse- the mill-"
-  - [ ] "Nul" gives "Nul-"
-  - [ ] "..." gives "Arcanum"
-  - [ ] Polish letters stay as they are
+  - [x] "Curse: The Mill?" gives "Curse The Mill"
+  - [x] "Nul" gives "Nul-"
+  - [x] "..." gives "Arcanum"
+  - [x] Polish letters stay as they are
+  - [x] 80 characters `💎` give 63, which are 252 bytes
 
 ### S005 Aggregate `Arcanum`, first part
 - Requirements: FR-31
@@ -365,7 +366,7 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - [ ] "Drowned Coast" is created, stored and open
   - [ ] an empty name gives `TitleEmpty`, and the store is not used
   - [ ] `AlreadyAnArcanum` from the store is given to `done`, and the session stays closed
-  - [ ] the folder for "a:b" in `D:\Games` ends with `a-b`
+  - [ ] the folder for "a:b" in `D:\Games` ends with `a b`
 
 ### S010 Adapter `JsonArcanumStore`, first part
 - Requirements: FR-26, FR-31, FR-33, QR-02, QR-03

@@ -3,10 +3,12 @@ mz_target_enable_coverage(arcaneum_domain)
 
 target_sources(arcaneum_domain
     PRIVATE
+        folder_name.cpp
         title.cpp
     PUBLIC
         FILE_SET CXX_MODULES
         FILES
             domain.cppm
+            folder_name.cppm
             title.cppm
 )
