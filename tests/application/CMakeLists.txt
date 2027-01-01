@@ -1,0 +1,5 @@
+arcaneum_add_layer_tests(application
+    ut_memory_arcanum_store.cpp
+)
+
+target_include_directories(arcaneum_application_tests PRIVATE "${PROJECT_SOURCE_DIR}/tests/support")

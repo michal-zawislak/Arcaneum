@@ -28,7 +28,7 @@
 - [x] S171 CI with GitHub Actions
 - [x] S004 Value `FolderName`
 - [x] S005 Aggregate `Arcanum`, first part
-- [ ] S006 Port `ArcanumStore`, first part
+- [x] S006 Port `ArcanumStore`, first part
 - [ ] S007 Port `BackgroundRunner`
 - [ ] S008 Service `ArcanumSession`, first part
 - [ ] S009 Use case `CreateArcanum`
@@ -318,10 +318,10 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - used by one thread at a time
   - fake `MemoryArcanumStore`: keeps arcana by folder. A test can set the next error of each operation.
 - Tests (contract tests, for the fake and for the real adapter):
-  - [ ] load after create gives an equal arcanum
-  - [ ] create in a folder with an arcanum gives `AlreadyAnArcanum` and does not change it
-  - [ ] load of a folder that is not there gives `FolderMissing`
-  - [ ] load of an empty folder gives `NoArcanum`
+  - [x] load after create gives an equal arcanum
+  - [x] create in a folder with an arcanum gives `AlreadyAnArcanum` and does not change it
+  - [x] load of a folder that is not there gives `FolderMissing`
+  - [x] load of an empty folder gives `NoArcanum`
 
 ### S007 Port `BackgroundRunner`
 - Requirements: FR-23, QR-07
