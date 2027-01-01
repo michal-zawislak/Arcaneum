@@ -7,6 +7,7 @@ target_sources(arcaneum_application
         FILES
             application.cppm
             ports/arcanum_store.cppm
+            ports/background_runner.cppm
 )
 
 target_link_libraries(arcaneum_application PUBLIC arcaneum::domain)

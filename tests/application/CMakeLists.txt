@@ -1,4 +1,5 @@
 arcaneum_add_layer_tests(application
+    ut_manual_runner.cpp
     ut_memory_arcanum_store.cpp
 )
 

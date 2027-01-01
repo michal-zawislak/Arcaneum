@@ -29,7 +29,7 @@
 - [x] S004 Value `FolderName`
 - [x] S005 Aggregate `Arcanum`, first part
 - [x] S006 Port `ArcanumStore`, first part
-- [ ] S007 Port `BackgroundRunner`
+- [x] S007 Port `BackgroundRunner`
 - [ ] S008 Service `ArcanumSession`, first part
 - [ ] S009 Use case `CreateArcanum`
 - [ ] S010 Adapter `JsonArcanumStore`, first part
@@ -332,10 +332,10 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - finish(): waits until all works are ready and calls their `done` before it returns. After that, run is a bug of the caller.
   - fake `ManualRunner`: runNext() and runAll() do the waiting works on the thread of the test
 - Tests (contract tests):
-  - [ ] two works run in the sequence of the calls
-  - [ ] `done` gets the result of its work and is not called inside run
-  - [ ] a work that is added in a `done` also runs
-  - [ ] finish() returns only after the last `done`
+  - [x] two works run in the sequence of the calls
+  - [x] `done` gets the result of its work and is not called inside run
+  - [x] a work that is added in a `done` also runs
+  - [x] finish() returns only after the last `done`
 
 ### S008 Service `ArcanumSession`, first part
 - Requirements: FR-31
