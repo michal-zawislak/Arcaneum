@@ -107,7 +107,7 @@
             "displayName": "Clang",
             "inherits": "linux",
             "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+                "CMAKE_CONFIGURATION_TYPES": "Debug;Release;Coverage"
             }
         },
         {
@@ -220,6 +220,15 @@
             "name": "clang-tidy",
             "displayName": "clang-tidy: static analysis",
             "configurePreset": "clang-tidy"
+        },
+        {
+            "name": "clang-coverage",
+            "displayName": "Clang coverage: report in build/clang/coverage/html/index.html",
+            "configurePreset": "clang",
+            "configuration": "Coverage",
+            "targets": [
+                "coverage"
+            ]
         }
     ],
     "testPresets": [
@@ -398,6 +407,14 @@
             "steps": [
                 { "type": "configure", "name": "clang-tidy" },
                 { "type": "build", "name": "clang-tidy" }
+            ]
+        },
+        {
+            "name": "clang-coverage",
+            "displayName": "Clang coverage: report in build/clang/coverage/html/index.html",
+            "steps": [
+                { "type": "configure", "name": "clang" },
+                { "type": "build", "name": "clang-coverage" }
             ]
         }
     ]
