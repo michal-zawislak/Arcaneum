@@ -1057,7 +1057,7 @@ The first five steps are the services that the use cases share. Then each step i
 - Depends on: S040 (`Arcanum`), S054 (`StepInfo`)
 - Definition:
   - the steps since the arcanum was opened. One step: before (`Arcanum`), after (`Arcanum`), info (`StepInfo`), group (a number, can be empty)
-  - add(step): puts it at the end and removes all steps that were undone. If the step has the same group as the last step, and nothing was undone after that one, both become one step: before of the first, after and info of the second. If before and after are then equal by identity, the step disappears.
+  - add(step): puts it at the end and removes all steps that were undone. If the step has the same group as the last step, and nothing was undone after that one, both become one step: before of the first, after and info of the second. If before and after are then equal, the step disappears, also if they are not the same object. Parts that are the same object are not compared, thus only what changed costs time.
   - undo(): the last step that is not undone, or nothing. redo(): the last undone step, or nothing.
   - forget(sigil ID): removes this sigil from before and after of all steps. A step that then changes nothing disappears.
   - canUndo, canRedo
@@ -1066,6 +1066,7 @@ The first five steps are the services that the use cases share. Then each step i
   - [ ] 200 steps, 200 times undo: the arcanum is identical to the first one (FR-24, acceptance 3)
   - [ ] undo, then a new step: redo gives nothing
   - [ ] ten steps with the same group are one step; a step without a group between them ends the group
+  - [ ] two steps with the same group, and the second one brings the old text back as a new object: both are gone, and undo gives the step before them
   - [ ] a cut from "Harbour" and a paste in "Shipwreck" is one step. After forget("Shipwreck"), undo still brings the shard back in "Harbour".
   - [ ] a step that concerned only the forgotten sigil is gone
 
@@ -1918,13 +1919,14 @@ The entry point of release 1 is the window. Its view models translate between QM
   - receives `ArcanumChanged` (reads the shard again if its owner is in the event; if the shard is not there any more, the object is empty) and `ArcanumClosed` (the object is empty)
   - writing: while the person writes, writeText is called at most every second and at the end, always with the same group. A new group starts when the cursor enters the text again.
   - the first letter calls dismiss of `StatusModel`. Thus the line does not offer "Undo" for an earlier change while the person writes.
-  - before undo and redo (beforeUndo of `StatusModel`), it gives the letters that are not written yet to writeText, with the same group, and ends the group. Undo then cancels what was written since the cursor entered the text, and not an earlier change. If writeText gives an error, the function fails: the letters stay, and the error is shown.
+  - before undo and redo (beforeUndo of `StatusModel`), it gives the letters that are not written yet to writeText, with the same group, and ends the group. Undo then cancels what was written since the cursor entered the text, and not an earlier change. If the text is again the same as before the writing, there is no step for it (S057), and undo cancels the change before it. If writeText gives an error, the function fails: the letters stay, and the error is shown.
   - a change from outside, such as undo, replaces the text. If the person writes at that time, their group ends, and the next letter starts a new one.
   - commands: rename, writeText, setImage(path or clipboard), removeImage, next and previous shard
 - Tests:
   - [ ] ten letters in one second call WriteShardText at most two times, with one group
   - [ ] letters that were typed are given to the use case within 1 second without a further action (QR-02)
   - [ ] letters that are not written yet, then undo: they are written first, undo gives the text from before the writing, and an earlier change of a different shard stays
+  - [ ] letters that were written and then taken back one by one, then undo: the change before the writing is cancelled
   - [ ] letters that are not written yet, then redo: they are written and stay, and the result is `NothingToRedo`
   - [ ] letters that are not written yet, `TextTooLong`, then undo: the letters stay, and nothing is undone
 
