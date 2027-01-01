@@ -6,6 +6,7 @@ target_compile_definitions(arcaneum PRIVATE ARCANEUM_VERSION="${PROJECT_VERSION}
 
 target_link_libraries(arcaneum
     PRIVATE
+        arcaneum::renderer
         Qt6::Quick
         mz::compile_options
 )

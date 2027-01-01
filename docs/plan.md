@@ -36,7 +36,7 @@
 - [x] S173 Use case `OpenArcanum`, first part
 - [x] S010 Adapter `JsonArcanumStore`, first part
 - [x] S011 Adapter `WorkerRunner`
-- [ ] S012 Renderer: `SkyItem` draws one crystal
+- [x] S012 Renderer: `SkyItem` draws one crystal
 - [ ] S013 Measurement: 50 crystals
 - [ ] S014 Window, first part: name and crystal
 - [ ] S015 Executable `arcaneum`, first part
@@ -440,12 +440,12 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - input of this step: the colour of the crystal, and the time
   - the item asks for a new picture only while it is visible and the motion is on
 - Tests:
-  - [ ] the item draws in a test window: the middle pixel is not the colour of the sky, and a corner pixel is
-  - [ ] another colour gives another colour in the middle
-  - [ ] with the motion off, two pictures are equal
+  - [x] the item draws in a test window: the middle pixel is not the colour of the sky, and a corner pixel is
+  - [x] another colour gives another colour in the middle
+  - [x] with the motion off, two pictures are equal
 - Done when:
-  - [ ] the crystal is visible on Windows (Direct3D 11) and in WSL (OpenGL with the graphics card), and the log has the name of the graphics device
-  - [ ] the client compared it with the prototype side by side and accepts it
+  - [x] the crystal is visible on Windows (Direct3D 11) and in WSL (OpenGL with the graphics card), and the log has the name of the graphics device
+  - [x] the client compared it with the prototype side by side and accepts it
 
 ### S013 Measurement: 50 crystals
 - Requirements: QR-07, R-27
