@@ -42,6 +42,7 @@
 | 2026-12-28 | Draft: the design follows the approved requirements. There are no events any more. The timeline is a row of stages, and each stage is an exact picture of the full constellation (FR-36 to FR-44, FR-76 to FR-79). New: the stage is always below the name of the place, "Next stage", the box "Condition" (UI-13), and one question when the game master leaves a changed stage (UI-17). FL-15 is removed. FL-12 to FL-14, FL-17, UI-12, UI-13 and UI-17 are new. The access for an AI agent is off at first (FR-75). The rows above this row use the old words. |
 | 2026-12-28 | The client approves this change. The document is approved again. |
 | 2026-12-31 | The client selected the word "Arcanum" (plural "arcana") for "Campaign", and "Sigil" for "Constellation" (UD-98). Only the words changed, also in the prototype, the wireframes and the sketch of the look. The rows above this row use the old words. |
+| 2027-01-01 | The client selected a space, and not "-", for a letter that the folder of an arcanum cannot have (section with the messages, UI-08). |
 
 ### Words
 
@@ -819,7 +820,7 @@ The wireframes show these cases below "Special cases".
 | UI-14 | The agent stopped before the end | "The AI agent stopped before the end. It made no change for 5 minutes." with the list |
 | UI-14 | The access was switched off while the agent worked (FR-75) | "The access is off, so the AI agent stopped. 5 new shards stay." with the list |
 | UI-02 | The agent and the user change the same shard | "The AI agent wanted to change Butler at the same time. Your text stays." |
-| UI-08 | The name has a letter that the folder cannot have, for example ":" | No message. The name stays as it is, and only the folder gets "-" in its place. |
+| UI-08 | The name has a letter that the folder cannot have, for example ":" | No message. The name stays as it is, and only the folder gets a space in its place: "Curse: The Mill?" has the folder "Curse The Mill". |
 
 Rules for these messages:
 
