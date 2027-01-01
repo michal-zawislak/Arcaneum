@@ -112,7 +112,8 @@ jobs:
         uses: ./.github/actions/setup-toolchain
 
       - name: Run the check
-        run: cmake --workflow --preset ${{ matrix.preset }}
+        # The tests of the renderer need a screen, and the Linux runner has none.
+        run: ${{ runner.os == 'Linux' && 'xvfb-run --auto-servernum' || '' }} cmake --workflow --preset ${{ matrix.preset }}
 
   dynamic-analysis:
     name: Dynamic analysis (${{ matrix.preset }})
@@ -151,7 +152,7 @@ jobs:
         uses: ./.github/actions/setup-toolchain
 
       - name: Measure the coverage
-        run: cmake --workflow --preset clang-coverage
+        run: xvfb-run --auto-servernum cmake --workflow --preset clang-coverage
 
       - name: Summarize
         id: summary

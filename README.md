@@ -114,4 +114,6 @@ wsl -- bash -lc "cmake --workflow --preset clang-debug"
 
 ThreadSanitizer reports data races that do not exist when it runs with a Qt that was compiled without it. So each test program that uses Qt has the CTest label `qt`, and `clang-tsan` leaves it out.
 
+The tests of the renderer draw real pictures, so they need a screen. On Ubuntu without one, install `xvfb` and put `xvfb-run` before the command.
+
 GitHub Actions runs these checks for each push to `main` and for each pull request. The [coverage report](https://michal-zawislak.github.io/Arcaneum/coverage/) comes from the last run on `main`.
