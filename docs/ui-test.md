@@ -17,7 +17,7 @@ To open an address, open `ui-prototype.html` in the browser, and type the part f
 >
 > The world is a harbour town. Edmund Harrow, a rich man, was killed. Look at the screen for one minute, but do not click. What do you think that you see?
 
-Write down the answer. It is interesting if the person sees that light means "the players know it", and that the orange ring means "something is missing".
+Write down the answer. It is interesting if the person sees that a star in a gem means "the players know it", that the gems have four forms, and that the orange ring means "something is missing".
 
 ## The tasks
 
@@ -109,16 +109,18 @@ The app now asks a question. Wait for the answer of the person. Then ask:
 
 ## After the task
 
-Ask these three questions. Do not ask "Do you like it?"
+Ask these four questions. Do not ask "Do you like it?"
 
 1. What was the most difficult moment?
 2. Did something happen that you did not expect?
-3. What do the bright crystals mean, and what do the dark ones mean?
+3. Some gems have a star in the middle, and others do not. What does this mean?
+4. The gems have different forms. Which forms did you see, and what do they mean?
 
 ## What the results mean
 
 - One stop at one place: remember it.
 - Two people stop at the same place: the design is wrong there, and must change before the app is made.
+- Nobody can say what two or more of the four forms mean: the app needs a short explanation. It is no problem if a person knows only the block and the star.
 - Person 3 does not know where the players are in the story: the design must change, also if it was only one person.
 - Person 3 cannot say what the app wanted to know about the later stages: the texts of this box must change, also if it was only one person.
 

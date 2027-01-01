@@ -1,8 +1,8 @@
 # Arcaneum: architecture
 
-- Status: Proposed. It waits for the approval of the client. The technology (ADR 0001) is accepted.
-- Date: 2026-12-28
-- Based on: [requirements.md](requirements.md) and [ui-design.md](ui-design.md), both approved on 2026-12-28
+- Status: Accepted by the client on 2027-01-02, with the four gems of the UI design
+- Date: 2026-12-28. Last change: 2027-01-02, for the four gems of the UI design.
+- Based on: [requirements.md](requirements.md), approved on 2026-12-28, and [ui-design.md](ui-design.md), approved on 2027-01-01
 - Decisions: [adr/](adr/). Steps with all definitions: [plan.md](plan.md). This document has only the names of the elements, and a link to the step that defines each one.
 - Sections 2 to 9 are for release 1. Section 10 says what the releases 2 and 3 add.
 
@@ -24,6 +24,7 @@
 | FR-23, QR-02 No lost work without a save button | A service saves by itself, on a different thread (ADR 0005), and each write is complete or did not occur |
 | FR-33 One damaged sigil, QR-03 old files | One file for each sigil, a number for the format, conversions (ADR 0003) |
 | FR-17, acceptance 2: release 2 changes shards that release 1 saved | Shards remember their seed from the start (ADR 0004) |
+| UD-99, UD-101: the form of a gem shows what the shard is, and each form needs a different space | One rule in the domain decides the kind (`ShardKind`). The arrangement, the sky and the window all use it. |
 | QR-07 60 and 30 pictures per second, CON-01 also in WSL | Own renderer with four quality levels (ADR 0006) |
 | The merge with Grimoire (section 5 of the requirements) | C++23, the same libraries, and no Qt in the core and in the files (ADR 0001) |
 
@@ -124,6 +125,7 @@ flowchart TB
 |---|---|---|
 | `Title`, `ShardText`, `Colour`, `Position`, `ImageName`, `Marks`, `FolderName` | Values of a shard and an arcanum, with their limits | [S003](plan.md#s003-value-title), [S017](plan.md#s017-value-shardtext), [S018](plan.md#s018-value-colour), [S019](plan.md#s019-value-position), [S020](plan.md#s020-value-imagename), [S021](plan.md#s021-value-marks), [S004](plan.md#s004-value-foldername) |
 | `ShardId`, `SigilId`, `SeedId` | Identity | [S016](plan.md#s016-values-shardid-sigilid-seedid) |
+| `ShardKind`, with the rule `kindOf` | What a shard is at first sight: shard, clue, revelation or container. It decides the gem and the space in the sky. | [S174](plan.md#s174-value-shardkind) |
 | `Thread`, `Shard`, `SeedOrigin` | A connection; one element; what it grew from | [S022](plan.md#s022-value-thread), [S024](plan.md#s024-value-shard), [S023](plan.md#s023-value-seedorigin) |
 | `Owner`, `Place`, `UnreadableReason` | What a shard belongs to; what the game master sees; why a file cannot be read | [S026](plan.md#s026-values-owner-and-place), [S027](plan.md#s027-value-unreadablereason) |
 | `Snapshot` | All shards and threads, and each change of them | [S028](plan.md#s028-snapshot-create-and-read), [S029](plan.md#s029-snapshot-add-and-change-a-shard), [S030](plan.md#s030-snapshot-put-shards-in-a-container), [S031](plan.md#s031-snapshot-delete-shards), [S032](plan.md#s032-snapshot-connect-and-disconnect) |
@@ -131,7 +133,7 @@ flowchart TB
 | `checkClues` | The Three Clue Rule | [S033](plan.md#s033-rule-checkclues) |
 | `threadsAt` | Which threads and gates a space shows | [S034](plan.md#s034-rule-threadsat) |
 | `copyOut`, `insertPart`, `growSeed` | Copy, paste, seeds | [S035](plan.md#s035-rule-copyout), [S036](plan.md#s036-rule-insertpart), [S038](plan.md#s038-rule-growseed) |
-| `Footprint`, `footprintOf`, `findFreePlace` | The space of a crystal in the sky | [S025](plan.md#s025-value-footprint), [S041](plan.md#s041-rule-footprintof), [S042](plan.md#s042-rule-findfreeplace) |
+| `Footprint`, `footprintOf`, `findFreePlace` | The sizes of the four gems, and the space of each one in the sky | [S025](plan.md#s025-value-footprint), [S041](plan.md#s041-rule-footprintof), [S042](plan.md#s042-rule-findfreeplace) |
 | `countCrossings`, `layoutTree`, `layoutConnected`, `arrange` | Automatic arrangement | [S043](plan.md#s043-rule-countcrossings), [S044](plan.md#s044-rule-layouttree), [S045](plan.md#s045-rule-layoutconnected), [S046](plan.md#s046-rule-arrange) |
 
 ### Application
@@ -176,8 +178,8 @@ flowchart TB
 | `Sentences` | Each sentence about a change or an error | [S106](plan.md#s106-texts-sentences) |
 | `StatusModel`, `Navigation`, `PlaceModel`, `AddModel`, `EditModel`, `ConnectModel`, `ClipboardModel`, `ShardModel`, `ColourModel`, `SearchModel`, `ArcanumModel`, `StartModel`, `SeedsModel` | View models: translate between QML and the use cases | [S107](plan.md#s107-view-model-statusmodel), [S108](plan.md#s108-view-model-navigation), [S109](plan.md#s109-view-model-placemodel), [S110](plan.md#s110-view-model-addmodel), [S111](plan.md#s111-view-model-editmodel), [S112](plan.md#s112-view-model-connectmodel), [S113](plan.md#s113-view-model-clipboardmodel), [S114](plan.md#s114-view-model-shardmodel), [S115](plan.md#s115-view-model-colourmodel), [S116](plan.md#s116-view-model-searchmodel), [S117](plan.md#s117-view-model-arcanummodel), [S014](plan.md#s014-window-first-part-name-and-crystal), [S118](plan.md#s118-view-model-startmodel-all-operations), [S119](plan.md#s119-view-model-seedsmodel) |
 | `Timers`, `SingleStart` | Regular work; only one app for each user | [S120](plan.md#s120-entry-point-timers), [S121](plan.md#s121-entry-point-singlestart) |
-| `sky`: `Camera`, `fitView`, `Flight`, `readingLayout`, `CrystalShape`, `ShardLight`, `orbitPlaces`, `gatePlaces`, `routeThread`, `RouteWorker`, `SkyPlace`, `SkyScene`, `QualityLadder` | All calculations for the picture, without Qt | [S124](plan.md#s124-sky-camera), [S125](plan.md#s125-sky-fitview), [S126](plan.md#s126-sky-flight), [S127](plan.md#s127-sky-readinglayout), [S128](plan.md#s128-sky-crystalshape), [S129](plan.md#s129-sky-shardlight), [S130](plan.md#s130-sky-orbitplaces), [S131](plan.md#s131-sky-gateplaces), [S132](plan.md#s132-sky-routethread), [S133](plan.md#s133-sky-routeworker), [S134](plan.md#s134-sky-skyscene), [S135](plan.md#s135-sky-qualityladder) |
-| `renderer`: `SkyItem` | Draws a `SkyScene` | [S012](plan.md#s012-renderer-skyitem-draws-one-crystal), [S136](plan.md#s136-renderer-sky-and-near-stars), [S137](plan.md#s137-renderer-all-crystals), [S138](plan.md#s138-renderer-containers-and-the-flight), [S139](plan.md#s139-renderer-threads), [S140](plan.md#s140-renderer-orbits), [S141](plan.md#s141-renderer-glow-and-final-picture), [S142](plan.md#s142-renderer-shattered-sigil), [S143](plan.md#s143-renderer-the-simple-picture) |
+| `sky`: `Camera`, `fitView`, `Flight`, `readingLayout`, `CrystalShape`, `ShardLight`, `orbitPlaces`, `gatePlaces`, `routeThread`, `RouteWorker`, `SkyPlace`, `SkyScene`, `QualityLadder` | All calculations for the picture, without Qt | [S124](plan.md#s124-sky-camera), [S125](plan.md#s125-sky-fitview), [S126](plan.md#s126-sky-flight), [S127](plan.md#s127-sky-readinglayout), [S175](plan.md#s175-sky-crystalshape), [S128](plan.md#s128-sky-crystalshape-variation-and-broken-pieces), [S129](plan.md#s129-sky-shardlight), [S130](plan.md#s130-sky-orbitplaces), [S131](plan.md#s131-sky-gateplaces), [S132](plan.md#s132-sky-routethread), [S133](plan.md#s133-sky-routeworker), [S134](plan.md#s134-sky-skyscene), [S135](plan.md#s135-sky-qualityladder) |
+| `renderer`: `SkyItem` | Draws a `SkyScene` | [S012](plan.md#s012-renderer-skyitem-draws-one-crystal), [S176](plan.md#s176-renderer-the-glass-of-the-four-gems), [S136](plan.md#s136-renderer-sky-and-near-stars), [S137](plan.md#s137-renderer-all-crystals), [S138](plan.md#s138-renderer-containers-and-the-flight), [S139](plan.md#s139-renderer-threads), [S140](plan.md#s140-renderer-orbits), [S141](plan.md#s141-renderer-glow-and-final-picture), [S142](plan.md#s142-renderer-shattered-sigil), [S143](plan.md#s143-renderer-the-simple-picture) |
 | `window` | The screens in QML | [S144](plan.md#s144-window-colours-letters-and-controls) to [S165](plan.md#s165-window-motion) |
 | `arcaneum`, the executable | Creates and connects everything, and ends it in the correct sequence. Contains no rule. | [S015](plan.md#s015-executable-arcaneum-first-part), [S122](plan.md#s122-executable-arcaneum-everything-connected) |
 
@@ -236,11 +238,12 @@ Rules that the build cannot see, and that a review checks:
 - An entry point does not use a port. It sees the ports only because the errors of some use cases come from them.
 - An entry point receives events from the `EventBus`, but it never publishes one. A receiver does not change the arcanum.
 - A view model contains no rule. What is permitted, counted or stored comes from a use case.
+- Only `kindOf` decides which kind a shard is. `sky`, `view_models` and `window` get the kind and do not calculate it from the marks.
 - `sky` and `renderer` contain no texts. Names and sentences are the work of `view_models` and `window`.
 
 **Names:** `AddShard` is the interface of a use case, in `use_cases/`, and `AddShardInteractor` is its implementation, in `interactors/`. Ports have the name of the need (`ArcanumStore`), and adapters the name of the technology (`JsonArcanumStore`).
 
-**C++ modules:** the targets without Qt use named modules and `import std`, as in Grimoire. The targets with Qt use headers, because the code generator of Qt needs them, and import the modules of the core. [S001](plan.md#s001-targets-and-checks-on-windows) proves this on Windows and [S002](plan.md#s002-the-same-targets-and-checks-on-ubuntu) on Ubuntu. If one compiler refuses it, the developer proposes an ADR for the full project.
+**C++ modules:** the targets without Qt use named modules and `import std`, as in Grimoire. The targets with Qt use headers, because the code generator of Qt needs them, and import the modules of the core. [S001](plan.md#s001-targets-and-checks-on-windows) proves this on Windows and [S002](plan.md#s002-the-same-targets-and-checks-on-ubuntu) on Ubuntu. If one compiler refuses it, the developer proposes an ADR for the full project. The first target with Qt that imports a module of the core is `renderer`, in [S176](plan.md#s176-renderer-the-glass-of-the-four-gems).
 
 **Existing code:** the build files and the triplet for Qt stay and are extended. `Main.qml` and `AboutWindow.qml` are samples and go away in [S001](plan.md#s001-targets-and-checks-on-windows). `EnergyLink.qml` and its shaders stay until [S139](plan.md#s139-renderer-threads).
 
@@ -268,7 +271,7 @@ sequenceDiagram
   Note over B: All other receivers get the same event,<br>for example AutoSave and StatusModel.
   U-->>E: Docks: 3 clues, 1 found
   E-->>W: "Docks: 1 of 3 clues found"
-  Note over W: The mark is visible at once.<br>The light runs to the orbit after it.
+  Note over W: The golden star at the name is there at once.<br>The star in the gem appears in half a second,<br>and the light runs to the orbit.
 ```
 
 ### The disk is full (a flow that fails; FR-23, QR-02)
@@ -304,7 +307,7 @@ If the game master closes the app before that, `CloseArcanum` gives `WouldLoseCh
 
 1. `OpenArcanum` takes the lock and starts one work on the file thread.
 2. `JsonArcanumStore` reads `arcanum.json` and then each sigil. The file of "Shipwreck" is cut in the middle. It becomes a `Sigil` with its name and the reason `Damaged`.
-3. The arcanum opens. "Shipwreck" is a shattered crystal, and all others work.
+3. The arcanum opens. "Shipwreck" is a shattered gem, and all others work.
 4. No operation can change its contents, thus `AutoSave` never sees a difference and never writes this file.
 
 ### Delete and undo (FR-24)
@@ -366,7 +369,7 @@ The app never starts a program with data of an arcanum. "Show folder" opens only
 | Use cases | The result, the errors, the step in the history, and that nothing changes after an error | Files, Qt, threads |
 | Contract tests | The fake and the real adapter of a port behave in the same way | – |
 | `sky` | Positions, ways, movements, as numbers | GPU |
-| `renderer` | A picture is there and has the expected colours at some points, at each quality level | The exact picture |
+| `renderer` | A picture is there and has the expected colours at some points, at each quality level. The star is in the middle of each gem. | The exact picture |
 | View models | Commands call the correct use case; texts | A screen |
 | Window | Keys, clicks, focus, with a window without a screen | – |
 | Full path | The real program with real files | – |
@@ -412,7 +415,8 @@ What changes in the elements of release 1:
 - `Sigil` has a `Timeline` instead of one `Snapshot`. A file of format 1 becomes a timeline with one stage. All rules on `Snapshot` stay as they are.
 - An `Owner` of a sigil also has the stage. The window gives the shown one, thus no use case for shards changes its meaning.
 - The file gets format 2 with a table of different shards. 100 stages with 300 shards need about 1 MB if most shards are equal.
-- Another stage is only another value in the memory, thus QR-05 depends only on the picture. The threads start as simple curves ([S132](plan.md#s132-sky-routethread)).
+- An unavailable shard is its own gem in the 11 pieces of [S128](plan.md#s128-sky-crystalshape-variation-and-broken-pieces), in all four kinds. The pieces keep the colour, and a `container` keeps its sky. If the shard is found, its star stays between the pieces. Otherwise, the pieces get only a third of the light, so that it does not look found (UD-104). The simple picture of [S143](plan.md#s143-renderer-the-simple-picture) gets three more broken pictures.
+- Another stage is only another value in the memory, thus QR-05 depends only on the picture. Many gems can break at the same time, thus the limit of S128 for the time of one gem. The threads start as simple curves ([S132](plan.md#s132-sky-routethread)).
 
 ### Release 3: access for an AI agent
 
@@ -431,17 +435,18 @@ What changes in the elements of release 1:
 | QR-02 At most 5 seconds of lost work | A write starts at most 2 seconds after a change. Typed text goes to the arcanum every second. Each write is complete or did not occur. Open: this is not certain yet if the computer itself stops ([ADR 0003](adr/0003-arcanum-folder-of-json-files.md), consequences). | [S059](plan.md#s059-service-autosave), [S123](plan.md#s123-check-of-a-sudden-stop) | – |
 | QR-03 Old files | `schemaVersion`, conversions, example files | [S100](plan.md#s100-adapter-jsonarcanumstore-sigils-and-seeds) | – |
 | QR-04 No network | No library for the network in the core. All resources are in the package. | [S166](plan.md#s166-check-of-the-full-window) | – |
-| QR-07 60 pictures per second, 30 at the game table | Only visible crystals, all of one kind in one pass, four quality levels | [S013](plan.md#s013-measurement-50-crystals), [S141](plan.md#s141-renderer-glow-and-final-picture), [S143](plan.md#s143-renderer-the-simple-picture), [S170](plan.md#s170-check-of-the-quality-requirements) | Prototype: 2 to 4 ms for one picture on the RTX 5070. The values of the app come with [S013](plan.md#s013-measurement-50-crystals). |
+| QR-07 60 pictures per second, 30 at the game table | Only visible crystals, all of them in one pass, all threads in one pass, four quality levels | [S013](plan.md#s013-measurement-50-crystals), [S141](plan.md#s141-renderer-glow-and-final-picture), [S143](plan.md#s143-renderer-the-simple-picture), [S170](plan.md#s170-check-of-the-quality-requirements) | Prototype with the four gems: 4.4 ms for 50 mixed gems at the double resolution, on the RTX 5070. The values of the app come with [S013](plan.md#s013-measurement-50-crystals). |
 
 ## 12. Risks and open points
 
 | Risk | What works against it |
 |---|---|
-| **The look or the speed is not reached in Qt.** The approved look exists only in a browser. | Phase 1 draws a real crystal and measures 50 of them, before anything else depends on it. |
+| **The look or the speed is not reached in Qt.** The approved look exists only in a browser. | Phase 1 draws the four gems and measures 50 of them, before anything else depends on it. |
+| **One very large gem can be too slow.** In the flight into a shard, one `container` fills the window. The prototype did not measure this with the new glass. | [S013](plan.md#s013-measurement-50-crystals) measures it, and [S138](plan.md#s138-renderer-containers-and-the-flight) again with the sky in the glass. If it is too slow, the flight can use a lower resolution, because it is short. |
 | **The speed on a slow computer is not known** (R-27). The computer for the game table is the computer of the client, with an RTX 5070. A laptop without a separate graphics card is much slower, and there is none to test with. | The quality levels: a slow computer gets the simple picture without traced glass (QR-07). Measure again before the client uses a different computer at the table. |
 | **WSL uses the processor for OpenGL without a special setting.** | The executable sets it (ADR 0006). [S015](plan.md#s015-executable-arcaneum-first-part) and [S013](plan.md#s013-measurement-50-crystals) check it. |
 | **C++ modules and Qt in one program** can fail with one of the compilers. | [S001](plan.md#s001-targets-and-checks-on-windows) and [S002](plan.md#s002-the-same-targets-and-checks-on-ubuntu) check this first. The fallback is headers for the full project. |
-| **Release 1 is large** (172 steps, R-07). | After phase 1 and phase 8 there is a program that runs. In phase 9, each step is a visible part. |
+| **Release 1 is large** (175 steps, R-07). | After phase 1 and phase 8 there is a program that runs. In phase 9, each step is a visible part. |
 | An arrangement without crossings is possible only for threads without a loop in any direction. | FR-28 asks only for this case. For all others, the app makes few crossings, and not zero. |
 | The folder `images/` only grows. | Accepted in ADR 0003. A function to clean up can come later. |
 

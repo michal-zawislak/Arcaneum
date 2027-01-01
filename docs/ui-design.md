@@ -2,15 +2,17 @@
 
 ## 1. Status
 
-- Status: Approved by the client on 2026-12-28
-- What is new: the timeline has stages, and no events any more. This changes release 2, and a small part of release 3. The first release has the same screens and the same actions as the version that the client approved on 2026-12-28.
-- Open questions: none. The client answered UQ-24 to UQ-26 on 2026-12-28 as proposed. The design does not change.
+- Status: Approved by the client on 2027-01-01. The version before, without the new gems, was approved on 2026-12-28.
+- What is new: each kind of shard has its own gem, and a found shard has a star in it (section 6, "The four gems"). The client accepted the forms, the glass and the light on 2027-01-01. Screens, actions, texts and flows stay the same.
+- Also approved on 2027-01-01: the rules for what the study of the gems does not show (UD-101 to UD-108), for example a shard with more than one mark.
+- Open questions: none
 - Not done yet: the test with people. Its results can still change the design.
-- Date: 2026-12-28
+- Date: 2027-01-01
 - Based on: [requirements.md](requirements.md), approved by the client on 2026-12-28
 - Prototype: [ui-prototype.html](ui-prototype.html). Section 5 says how to open it and what it only simulates. It is a sketch for decisions and not production code.
 - Test with people: [ui-test.md](ui-test.md)
-- Sketch of the look: [ui-look-study.html](ui-look-study.html). The prototype has the same look, and is newer. The timeline in the sketch still has events: use the prototype for it.
+- Study of the gems, accepted by the client on 2027-01-01: [ui-gem-study.html](ui-gem-study.html). The prototype has the same gems, and also the cases that the study does not show.
+- Sketch of the look: [ui-look-study.html](ui-look-study.html). It has the old crystals, and its timeline still has events. For both, use the prototype.
 - Screens and wireframes: [ui-wireframes.html](ui-wireframes.html)
 
 | Date | Change |
@@ -43,6 +45,10 @@
 | 2026-12-28 | The client approves this change. The document is approved again. |
 | 2026-12-31 | The client selected the word "Arcanum" (plural "arcana") for "Campaign", and "Sigil" for "Constellation" (UD-98). Only the words changed, also in the prototype, the wireframes and the sketch of the look. The rows above this row use the old words. |
 | 2027-01-01 | The client selected a space, and not "-", for a letter that the folder of an arcanum cannot have (section with the messages, UI-08). |
+| 2027-01-01 | The client wants a different gem for a shard, a clue, a revelation and a shard with contents, and a dark and a lit version of each one. The eleventh study is accepted: dark glass with one star in its exact middle. |
+| 2027-01-01 | Draft: the four gems are in the design and in the prototype (section 6, "The four gems"). New rules: more than one mark, sigils, broken gems, dim and selected gems, and the place of the orbit (UD-99 to UD-108). The check found eight errors, and all of them are corrected. |
+| 2027-01-01 | The client compared the prototype with the study: white edges on a gem under the pointer or a selected gem are wrong. Both have the slight light of the study again. The glow behind the gems is also exactly as in the study. |
+| 2027-01-01 | The client approves the design with the four gems, and the rules UD-101 to UD-108. |
 
 ### Words
 
@@ -65,6 +71,8 @@ What exists only in this app has a name from gems and the arcane. What game mast
 | Condition | Available or unavailable, together with the state | 2 |
 
 All words are the ones of the glossary in the requirements. The change history above uses the old words of its time.
+
+In this document, "gem" and "crystal" are the same thing: the picture of a shard. A shard is "found" if it has the mark "Found". It is "dim" while a search, a selection or an open text puts other shards first.
 
 ## 2. People, main tasks and conditions of use
 
@@ -143,7 +151,7 @@ Other ways to the same result:
 
 1. Open the shard: double-click, scroll in, or Enter.
 2. Click the name or the text and type. With the keyboard: Enter again puts the cursor in the text. A shard without a text shows "Write here" in this place.
-3. Below the text are "Clue", "Revelation", "Colour" and "Image". The first two are switches. "Colour" opens the colour wheel (UI-16), and the crystal changes while the pointer moves on it. An image can also be dropped on the shard or pasted.
+3. Below the text are "Clue", "Revelation", "Colour" and "Image". The first two are switches, and the gem gets its new form at once. Thus the user learns what the forms mean. "Colour" opens the colour wheel (UI-16), and the crystal changes while the pointer moves on it. An image can also be dropped on the shard or pasted.
 4. Go to the next shard with the arrow keys, or close the text. The app has already saved it.
 
 **Colour without opening the shard:** a right-click on it shows the colours that the arcanum already uses. One click takes one of them, thus all places can be blue without a search for the same blue. The small wheel at the end opens UI-16.
@@ -177,7 +185,7 @@ Three variations:
 ### FL-04 Put a shard in a shard (UC-01; FR-02, FR-34, FR-56)
 
 1. Drag a crystal over another crystal. The other one opens a little, and the words "Put in Manor" appear.
-2. Release it. The crystal flies in. If "Manor" was a single shard, it now gets the wide shape.
+2. Release it. The crystal flies in. If "Manor" was a single shard, it now gets the gem of a shard with contents.
 
 To take a shard out, enter "Manor" and drag the shard to a name in the path at the top left, for example "Harbour". Without a drag, in both directions: Ctrl+X, go to the other place, Ctrl+V. The threads stay connected.
 
@@ -234,7 +242,7 @@ flowchart LR
 
 1. **By place:** click the crystal. To read it also, double-click it.
 2. **By name:** press Ctrl+F and type some letters, large or small. All other shards in view become dim, and nothing moves. Below the search text is a list with the results from the full sigil, at each depth, each with its place: "Wet boots, in Harbour". Enter goes to the first one and opens its text. The arrow keys select another one.
-3. Press F, or the switch "Found". This is possible for each shard, not only for a clue. The light runs to the revelation, and the line at the bottom says "Docks: 2 of 3 clues found".
+3. Press F, or the switch "Found". This is possible for each shard, not only for a clue. A star appears in the middle of its gem. If it is a clue, the light also runs to the revelation, and the line at the bottom says "Docks: 2 of 3 clues found".
 4. Alt+Left goes back to the place where the game master was before the search.
 
 By name, this costs approximately seven keys.
@@ -505,7 +513,7 @@ Two screens do almost all the work: UI-01 and UI-02. UI-01 and UI-05 are the sam
 
 ## 5. Screens
 
-The special cases of each screen are in "States", at the end of the screens. The sketch of the look has some controls in other places. For the place of a control, the wireframes and the prototype are correct.
+The special cases of each screen are in "States", at the end of the screens. The sketch of the look has some controls in other places. For the place of a control, the wireframes and the prototype are correct. For the form and the light of a gem, the prototype is correct.
 
 ### The edge of the window
 
@@ -569,7 +577,7 @@ The right side is a calm part of the sky with the same golden scale as the panel
 
 - Purpose: to find a shard in some seconds.
 - Content: the search text with the number of results; the list; the sky with dim shards below it.
-- Each result has the name, a star if it is found, and its place, for example "Manor / Kitchen". If only the text agrees, one sentence of it is below the name. Results with the word in the name come first. The first result is selected.
+- Each result has a small gem in its form and colour, the name, a star if it is found, and its place, for example "Manor / Kitchen". If only the text agrees, one sentence of it is below the name. Results with the word in the name come first. The first result is selected.
 - Nothing moves. A shard that holds a result stays bright and says "2 inside". The list can cover a part of the sky.
 - Texts: "3 shards", "No shard has 'wet bots'.", "Enter: open", "Escape: stop"
 - With the timeline, the search looks at all stages (FR-63). What is only at another stage comes last, and has this stage at the place of the path: "not here: from stage 4 on", "not here: until stage 2", "only at stage 4", "at stages 2 and 5".
@@ -585,7 +593,7 @@ The right side is a calm part of the sky with the same golden scale as the panel
 ### UI-05 Arcanum
 
 - Purpose: to select, make and delete sigils. It is the outermost view.
-- Content: the sigils as wide crystals with their names, and "Docks needs 1 more clue" or "2 revelations need clues" if this is so; shattered crystals for sigils that the app cannot open; "Settings" at the top right, left of the search.
+- Content: the sigils as gems with contents, with their names, and "Docks needs 1 more clue" or "2 revelations need clues" if this is so; shattered crystals for sigils that the app cannot open; "Settings" at the top right, left of the search.
 - Menu at the name of the arcanum: the last arcana, each with its folder below the name, "Open arcanum", "New arcanum", "Show folder". The folder is necessary, because the copy for a second group has the same name (FL-10).
 - The search finds sigils by their names.
 - A right-click on a sigil: "Enter", "Change name", "Copy", "Delete". On a shattered one: "Show the reason", "Show folder".
@@ -689,7 +697,7 @@ The right side is a calm part of the sky with the same golden scale as the panel
 | A state, but available | The state below the name: "drunk" |
 | A clue that is there only at a later stage | It counts. Its place on the orbit is a small clock. "3 clues, 1 appears later" |
 | A clue that became unavailable and is not found | It does not count. Its thread is silver and not golden, and its place on the orbit is the broken orange ring. |
-| A found clue that became unavailable | It counts. It keeps its strong light and its star. |
+| A found clue that became unavailable | It counts. Its star stays in the middle, between the pieces. |
 
 ### UI-13 Condition (release 2)
 
@@ -724,6 +732,7 @@ The right side is a calm part of the sky with the same golden scale as the panel
 - "Brightness" is a slider. "R", "G", "B" and "Hex" are fields, for an exact colour.
 - "In this arcanum": the colours that shards already have, the most frequent first, and always clear glass.
 - The brightness has a lower limit of 35 %. A darker colour would disappear in the sky: "This is the darkest that is visible in the sky."
+- A dark colour makes the gem a little darker, with a minimum of 52 % of its light. Thus brown and orange are different, but a dark gem never looks like a dim one.
 - The app calculates the pale light in the glass and the large first letter from the colour, and never uses the colour itself for letters. Thus each colour is permitted, and the text stays readable.
 - "Ready", Escape, or a click beside it closes the box. All changes in it are one step for undo.
 - Wrong values: "Numbers from 0 to 255.", "Six signs, for example #3fa96b." The crystal keeps its colour until the value is correct.
@@ -838,7 +847,7 @@ Cases that cannot happen: a lost connection (QR-04, no network), a missing login
 
 | Address | What it shows |
 |---|---|
-| `ui-prototype.html` | All releases, with the tab "Prototype" on the right edge. In this tab, you can switch between the three releases and open each of the 44 special cases. "The example from the start" brings the first data back. |
+| `ui-prototype.html` | All releases, with the tab "Prototype" on the right edge. In this tab, you can switch between the three releases and open each of the 48 special cases. "The example from the start" brings the first data back. |
 | `ui-prototype.html?test` | The first release for a test with people. No tab, and the same start for each person. |
 | `ui-prototype.html?test=2` | The same, with the timeline |
 | `ui-prototype.html?test=3` | The same, with the AI agent |
@@ -846,6 +855,8 @@ Cases that cannot happen: a lost connection (QR-04, no network), a missing login
 The data is the example of the requirements: the arcanum "Drowned Coast" with "Harbour" (40 shards, 7 stages, "Now" at stage 3), "The old mill" and others, and a second arcanum, "Curse of the mill".
 
 **Only simulated:** the windows that select a file or a folder, the errors of the disk, and the AI agent, which always does the same work. A message says so where it matters.
+
+**A good first look at the gems:** in the tab "Prototype", the four cases under "The gems". Then open "Wet boots" in "Harbour", and switch "Clue", "Revelation" and "Found" on and off.
 
 **A good first look at the new timeline:** in the tab "Prototype", select "The question about the later stages". Or start from the beginning: kill the butler with "Condition…", and press "Next stage".
 
@@ -855,15 +866,15 @@ There are two kinds of shards:
 
 | | Single shard | Shard with contents |
 |---|---|---|
-| Shape | Slender crystal | Wide crystal, like a diamond, with some small splinters around it |
-| In the glass | A light | Another cosmos |
+| Shape | A blade, a kite or a drop (section 6, "The four gems") | A broad block |
+| In the glass | Its colour, and a star if it is found | Another cosmos, and a star if it is found |
 | When the user comes near | Its text opens next to it, in the same sky | The user flies into it, to a new sky |
 
 **Each shard with contents is a space of its own.** The sigil is the outermost space. A space has its own places, its own zoom and its own sky. Thus the number of shards in a shard has no limit from the design, and a shard far inside has the same size on the screen as a shard outside.
 
 **The text of a single shard opens in the sky, to the right of its crystal.** From left to right (values for a window of 1920 × 1080):
 
-1. The crystal, 860 px high, on the left. It turns slowly, as always.
+1. The crystal, 860 px high, on the left. It moves slowly, as always. A clue is wide, thus it is only 570 px high, and the text and the image keep their size.
 2. The text, in a column of 560 px, which is approximately 55 letters in a line. From top to bottom: the name, "Clue for …" or the clue count, the text, the links.
 3. The image, if there is one, 400 × 500 px. It has no edge and disappears into the sky.
 
@@ -874,7 +885,7 @@ Details:
 - Behind the text, the sky is dark and calm. There is no panel and no frame.
 - All other names disappear while a text is open. The crystals to the left become dim, and the crystals and links behind the text disappear.
 - The group of crystal, text and image is always in the middle of the window. In a small window the image becomes smaller first, and then the column. A text that is too long becomes a little smaller, and after that it scrolls in its place. A text of 85 words does not need this.
-- From far, a single shard shows only its name and its colour. When the user scrolls and the crystal gets a height of 480 px, it goes to its place by itself, and the text opens. After a double-click, the text is there after approximately one second.
+- From far, a single shard shows only its name and its colour. When the user scrolls and the crystal gets a height of 490 px (a clue: 325 px), it goes to its place by itself, and the text opens. After a double-click, the text is there after approximately one second.
 
 A shard with contents shows the start of its text below the crystal from a height of 470 px. In its space, the full text is in the panel on the left (UI-01).
 
@@ -899,7 +910,7 @@ A shard with contents shows the start of its text below the crystal from a heigh
 ### Links and spaces
 
 - If both ends are in the same space, the thread goes from crystal to crystal. If an end is deeper, the thread goes to the crystal that holds it.
-- **If an end is outside the space, the thread goes to a gate** (FR-57). A gate is the crystal of the far shard, small and dim, with its name and its place: "Bob is the killer, in Harbour". The user can read a single shard at its gate, without a change of space.
+- **If an end is outside the space, the thread goes to a gate** (FR-57). A gate is the gem of the far shard in its own form, with 72 % of its size and 50 % of its light, with its name and its place: "Bob is the killer, in Harbour". The user can read a single shard at its gate, without a change of space.
 - Links of the shard whose space it is are in the panel, as text. Links of a single shard are in its text. A click goes to the other shard.
 - A thread bends around crystals and names.
 
@@ -927,12 +938,13 @@ This rule decides between two possible forms: glass and light before stone, meta
 |---|---|---|
 | Sigil | A real photo of a nebula, dark and calm, with near stars that shift when the view moves | Each space has a different sky, so the user knows where they are. |
 | Lines in the sky | A very faint chart of the heavens, with script from a manuscript of magic (*Clavicula Salomonis*, 18th century) | It makes the space arcane and not technical. |
-| Single shard | A regular, slender crystal of clear glass with two points. It levitates, turns slowly, and bends the light of the sky behind it. It has no base. | The full shard is the crystal (client). |
+| Shard | One gem of dark glass with large, uneven faces. Its form shows its kind: see "The four gems". It levitates, moves slowly, and bends the light of the sky behind it. It has no base. | The full shard is the crystal (client). |
 | Colour of a shard | The colour of the glass and of the light in it | Colour is content (FR-20). |
-| Name of a shard | Letters under the crystal | The glass stays free, and the name is always readable. |
-| Shard with contents | A wide crystal, almost two times as wide as a single shard. The sky of its own space is visible in it, in the colour of the shard. Some small splinters levitate around it. | Easy to distinguish (client). The shape shows it also at a small size and without colour. The number of splinters has no meaning. |
-| Sigil that cannot be opened | The wide crystal in pieces that drift slowly apart, without colour, without light and without a sky inside. "cannot be opened" is below the name. | Client. Something is broken, and it is not only dim. The pieces keep the form of the crystal, so that the user sees what it was. |
-| Unavailable shard (release 2) | Its own crystal, slender or wide, broken but still together. It keeps its colour and its light. The state is below the name in slanted letters: "killed". | FR-40. Broken in the story, and not in the computer. |
+| Name of a shard | Letters under the crystal. The name of a clue is golden. | The glass stays free, and the name is always readable. |
+| Shard with contents | A broad block. The sky of its own space is visible in it, in the colour of the shard. | Easy to distinguish (client). The shape shows it also at a small size and without colour. |
+| Sigil in the arcanum | The same block, without a star | A sigil has no mark "Found". |
+| Sigil that cannot be opened | The block in pieces that drift slowly apart, without colour, without light and without a sky inside. "cannot be opened" is below the name. | Client. Something is broken, and it is not only dim. The pieces keep the form of the crystal, so that the user sees what it was. |
+| Unavailable shard (release 2) | Its own gem in one of the four forms, broken but still together. It keeps its colour. If it is found, its star stays between the pieces. The state is below the name in slanted letters: "killed". | FR-40. Broken in the story, and not in the computer. |
 | Another stage than now (release 2) | The sky loses its colour. A double golden line is around it, and the message hangs from this line like a sign. | FR-44. Now is alive and has colours. The crystals keep theirs, because colour is content. |
 | Timeline (release 2) | A dark strip with the golden scale of an astrolabe at its upper edge. The stages are slender gems on a thread, the same two things that the sky is made of. The past is gold and has moving light, the future is clear glass on a thin line. | Client: like the timeline of the map of Roshar, but in our style. The story is a thread that is woven until now. |
 | The shown stage (release 2) | One line below the name of the place: the number in gold, the name in white, and a small golden light with "Now" | It belongs to the title, because it answers "where am I?" in the story. |
@@ -941,32 +953,77 @@ This rule decides between two possible forms: glass and light before stone, meta
 | Panel | A darker, calm part of the sky, with a fine golden scale at its edge like the one of an astrolabe. The arrow that hides it has the gold of the threads, and no form of its own. | Long text needs a calm ground. It is a part of the sky, and not a box on top of it. Only a shard has the form of a crystal, thus a control never has it (client, 2026-12-28). |
 | Text of a single shard | Letters in the empty sky next to the crystal, with a thread of light below the name and a large first letter | The client wants the text there and not in the crystal. A page of a manuscript of magic, but without the page. |
 | Image of a shard | A picture that appears in the sky next to the text, without an edge. Dark paintings get more light, and bright ones less. | In the glass it was too small to recognise a face. |
-| Revelation | A thin orbit around the crystal | A revelation is visible from far. |
+| Revelation | A drop, with a thin orbit around it. The orbit lies below the middle of the gem. | A revelation is visible from far. The orbit never covers the star. |
 | Clue count | One small body on the orbit for each clue, and never fewer than three places | FR-04 |
 | Missing clue | An empty ring with a broken orange line | FR-05 |
 | Clue that appears later (release 2) | A full thin ring with the hands of a clock | FR-47. It counts, but it is not there yet. |
-| Found clue | The crystal of the clue has a strong light, and its body on the orbit is a bright star. A clue that is not found is dim. | FR-11, FR-12 |
-| Link from a clue to a revelation | Fine golden threads that weave around each other and run to the body on the orbit | FR-03, FR-04 |
+| Found shard of each kind | A white star in the exact middle of the gem, light on the faces around it, and a glow in its colour behind the gem. A small golden star is next to the name. | FR-11. The star answers one question: do the players know it? |
+| Found clue, at its revelation | Its body on the orbit is golden and bright. The body of a clue that is not found is dark glass. | FR-12. Golden, so that the star of the gem stays the only white light. |
+| Dim shard | The same gem with less light: 22 % in a search, 42 % while another shard is selected, 28 % behind an open text. The name keeps enough contrast. | It is darker and not transparent. Otherwise, the threads behind it are visible in the glass. |
+| Thread from a clue to a revelation | Fine golden threads that weave around each other and run to the body on the orbit | FR-03, FR-04 |
 | Other link | One silver thread of light beads, with an arrow | It does not count as a clue. |
-| Selected shard | A bright edge and an underlined name. Its links become bright, and all other shards and links become dim. | FR-29 |
+| Shard under the pointer | Its full gem becomes slightly lighter, in its own pale light. There are no lines on its edges. | Client, 2027-01-01. It says "you can click this". |
+| Selected shard | The same slight light, a little stronger, and an underlined name. Its links become bright, and all other shards and links become dim. | FR-29. The slight light has no star, thus it does not look like "found". |
 
 Rules:
 
 - **All links always move** (client, 2026-12-28). The movement goes to the target of the link.
 - "Pause motion" and the M key stop all movement and start it again. WCAG 2.2, criterion 2.2.2, requires this for a movement of more than five seconds. If the operating system asks for less motion, everything stands still from the start.
-- The difference between a dim clue and a found clue must stay clear, because light has a meaning. A star next to the name repeats it.
-- When the game master marks a clue as found, one run of light goes along the thread to the orbit, and the body there becomes a star. The mark is set at once and does not wait for the light.
+- "Found" is a star and a glow, and not only more brightness: a white gem that is not found is brighter than a dark blue one that is found. The golden star next to the name repeats it.
+- When the game master marks a shard as found, its star appears in approximately half a second. If it is a clue, one run of light goes along the thread to the orbit, and the body there becomes golden. The mark is set at once and does not wait for the light.
 - The chart and the script in the sky are decoration. No function depends on them.
 - No meaning depends on colour alone.
-- **Form, light and frame each have one meaning.** The form says if the players can use a shard: whole or shattered. The light says if they know it: dim or strong. The frame says when: now or another stage. Thus a found clue that is destroyed is shattered and bright.
+- **Each sign has one meaning.** The form says what it is: shard, clue, revelation, or a shard with contents. The star says if the players know it. Whole or broken says if they can use it. An underlined name, with bright links and dim neighbours, says that it is selected. The frame around the sky says when: now or another stage. The colour belongs to the game master. Thus a found clue that is destroyed is a broken kite with a star.
 - Controls to select are dark while they are off, and golden with a point while they are on. A white one looks as if it is on.
+
+### The four gems
+
+The client wants to see the kind of a shard at once (2027-01-01). The forms, the glass and the light are accepted. Values are for a zoom of 100 %, in the units of the sky.
+
+| Kind | Form | Glass | Movement | Height | Half width | Half width of the orbit |
+|---|---|---|---|---|---|---|
+| Shard | A slender blade with two points | Soft, flowing light | Turns | 235 | 42 | – |
+| Clue | A small, wide kite. If it is found, rays fall from it. | Fine, crisp fibres | Sways | 190 | 82 | – |
+| Revelation | A tall drop, widest below the middle | Fine, crisp fibres | Turns | 262 | 68 | 89 |
+| Shard with contents | A broad block: a roof of large faces, a large window, straight sides, a blunt foot | Soft, flowing light, and its own sky in it | Sways, so that the window stays in front | 272 | 99 | 117 |
+
+- **One light.** Its place is the exact middle of the gem at each angle. The faces at the back catch it, and each face gets its own share. Only the star is white. There are no clouds, lines or drawn stars in the glass.
+- **Not found:** the same glass with 42 % of the light (a shard with contents: 26 %, because its sky has its own light), without the star and with only a weak glow.
+- **No two gems are equal.** The small differences come from the ID of the shard, so a shard always has the same gem.
+
+**A shard with more than one mark** has one form, and the other marks keep their own signs. What is in the shard comes first, then "revelation", then "clue":
+
+| Marks | Form | What shows the rest |
+|---|---|---|
+| Clue and revelation | Drop | Golden name, and the golden thread that starts here |
+| Clue with contents | Block | Golden name, and the golden thread that starts here |
+| Revelation with contents | Block | The orbit |
+| All three | Block | The orbit, the golden name and the golden thread |
+
+This sequence follows from what the game master does with the shard: a double-click enters a block and reads all others, thus a wrong form would be a wrong promise. An orbit is visible on each form, but nothing else shows the contents. For a screen reader, the name says all of it: "Docks, found, holds 3 shards, clue, revelation".
+
+**The orbit** lies below the middle, by 16.5 % of the height (block: 22.5 %). Its half height is 7 % (block: 8.5 %).
+
+**When a mark changes,** the old gem fades and the new one appears at the same place, in half a second. With less motion, it is there at once. The size can change, but no other shard moves (rule 3 of the flows). Thus two gems that were very near can touch.
+
+**Special gems:**
+
+| Gem | Looks like |
+|---|---|
+| New shard without a name | Pale and half transparent, already in the form that it will have: "Add clue" gives a kite. |
+| Sigil in the arcanum | A block without a star, because nothing in the arcanum can be found. The prototype gives the sigils different colours, but only as an example: a sigil has no colour of its own (FR-31). |
+| Unavailable | Eleven pieces that stay close. The form stays readable. If it is found, the star stays between the pieces. |
+| Sigil that cannot be opened | Eleven grey pieces that drift apart, without a star and without a sky |
+| Gate | The form of the far shard, small and dim. An orbit is only at the shard itself. |
+| Small gem in a list, a menu or the settings | A line drawing of the same four forms in the colour of the shard |
+| Stage in the timeline | A slender gem, golden or empty. It is not a shard, and its form has no meaning. |
 
 **The two shattered crystals (R-17)** cannot be confused, for three reasons. Each one alone would be sufficient:
 
 | | Unavailable shard | Sigil that cannot be opened |
 |---|---|---|
 | Where | Only in a sigil | Only in the arcanum. The two are never in the same view. |
-| Form | Its colour and its light, the pieces stay together | Grey and dark, the pieces drift apart |
+| Form | One of the four forms in its colour, with its star if it is found. The pieces stay together. | Always the block, grey and without a star. The pieces drift apart. |
 | Words below the name | The state: "killed" | "cannot be opened" |
 | A click or double-click | It opens like each other shard | The reason, and what to do |
 | Threads | It keeps them | It has none |
@@ -984,7 +1041,7 @@ Contrast, measured on the finished picture at a bright place behind each text, i
 
 | What | Worst value | Minimum |
 |---|---|---|
-| Names of shards and gates | 7.0:1 | 4.5:1 |
+| Names of shards and gates, also over the glow when all shards are found (2027-01-01) | 5.0:1 | 4.5:1 |
 | Text of a single shard | 9.8:1 | 4.5:1 |
 | Text in the panel, also with a bright crystal behind it | 11.0:1 | 4.5:1 |
 | Buttons, names of places and path | 10.6:1 | 4.5:1 |
@@ -999,7 +1056,8 @@ The parts that only the prototype has, measured in the same way at 1600 × 900:
 
 | What | Worst value | Minimum |
 |---|---|---|
-| Names of shards, also while a search or a selection makes the others dim | 5.8:1 | 4.5:1 |
+| Names of dim shards, in a search (2027-01-01) | 5.5:1 | 4.5:1 |
+| Names of dim shards, while another shard is selected (2027-01-01) | 5.9:1 | 4.5:1 |
 | Menus | 6.4:1 | 4.5:1 |
 | Arcanum: names and warnings | 7.3:1 | 4.5:1 |
 | Start, with its message | 7.5:1 | 4.5:1 |
@@ -1019,7 +1077,7 @@ Checked on 2026-12-28 in Chrome, with real mouse and keyboard input. After the c
 |---|---|
 | Use cases, flows and screens | Each of the nine use cases has a flow, and each screen belongs to a use case. |
 | Requirements for the stages | The acceptance examples of FR-36, FR-38 to FR-41, FR-43, FR-44, FR-47, FR-52, FR-53, FR-62, FR-63, FR-72, FR-74 to FR-79 are correct in the prototype. For FR-75, only the part that the game master sees was checked, because the prototype has no real agent. |
-| Special cases | All 44 open without an error. No button leaves the window, and each one is at least 24 × 24 px. |
+| Special cases | All 48 open without an error (2027-01-01). No button leaves the window, and each one is at least 24 × 24 px (2026-12-28, 44 cases; the four new ones have no new buttons). |
 | Keyboard only | All main flows are possible: add, write, connect, delete a thread, find, mark, change the stage, answer the question, undo. The focus is always visible. |
 | Undo or a question | Each change has undo. The two losses that undo cannot repair ask first (UI-10). |
 | Largest data | 300 shards and 100 stages: the sigil opens in 0.5 s (QR-01 permits 2 s), and another stage in 0.1 s (QR-05 permits 0.2 s). The question after a change of all 300 shards opens in 0.05 s. |
@@ -1050,19 +1108,35 @@ Checked on 2026-12-28 in Chrome, with real mouse and keyboard input. After the c
 | Speed (QR-05) | With many threads, another stage needed 0.8 s, because the app found a new way for each thread. | 0.1 s. The threads start as simple curves, and find their ways after that. |
 | Speed (QR-01) | With 110 threads between random shards, the first opening needed more than 6 s, for the same reason. | 0.5 s, also with 300 threads |
 
-**What stays weak:** the app has no help (Nielsen 10). The first shard, the empty places and the menus explain themselves, but nothing explains the orbit, the star, the lock and the crystals with "in Harbour" below their name. The test with people shows if this is necessary.
+**Check of the gems (2027-01-01).** In Chrome, in all four forms, found and not found, whole and broken, with each combination of marks, in eight colours, and with 50 shards of mixed kinds in a window of 1366 × 768. The forms stay different there. These errors are corrected in the prototype and in this document:
+
+| Rule | Error | Now |
+|---|---|---|
+| One sign, one meaning (Nielsen 4) | The orbit crossed the star of a revelation. | It lies below the star. |
+| One sign, one meaning (Nielsen 4) | A found clue on the orbit was whiter than the star of the gem. | It is golden. |
+| The user sees the state (Nielsen 1) | Dim gems were transparent, and threads were visible in them. | They are darker, and not transparent. |
+| The user sees the state (Nielsen 1) | The pieces of a broken gem lay so close to the light that it looked as if it was found. | Without the mark "Found", they get a third of the light. |
+| The form stays readable | The pieces of a wide gem had straight cuts at its sides, because the old crystals were more slender. | The pieces fill the full form. |
+| Contrast (WCAG 1.4.3) | In a search, the names of dim shards had only 3.4:1. The value of 5.8:1 in the earlier version of this document was wrong. | 5.5:1 |
+| Name, role, value (WCAG 4.1.2) | A screen reader did not say "clue" and "revelation". The form now shows them, thus it must say them. | Both words are part of the name. |
+| Less motion | After "Found" was removed, the light had no correct value. | It goes out at once. |
+
+**What stays weak:** the app has no help (Nielsen 10). The first shard, the empty places and the menus explain themselves, but nothing explains the four forms, the orbit, the star, the lock and the crystals with "in Harbour" below their name. The form changes at the moment when the user switches a mark, and the seeds show it next to their name, thus the user can learn it. The test with people shows if this is sufficient.
+
+With 50 shards and threads between random shards, some threads go through names. At the brightest point of such a thread, a name has only 1.8:1, as before the new gems. The dark halo of the letters is not counted. In the app, the threads go around the names (section 7).
 
 **Not tested:** Firefox, a slower graphics card, touch, a screen reader, and real people.
 
 ## 7. Needs for the UI toolkit
 
-- Custom shaders with several passes. The program calculates the glass for each picture: it follows the light through the faces of each crystal. There are no prepared pictures of crystals.
+- Custom shaders with several passes. The program calculates the glass for each picture: it follows the light through the faces of each crystal. There are no prepared pictures of crystals. A gem has up to 45 faces. The glass has two kinds of light in it (soft, or fine fibres), and one star at the exact middle of the gem, also for the pieces of a broken one. The new glass replaces the old one everywhere.
 - A sky for each space. The sketch has 10 photos with approximately 0.9 MB. 
 - A sky with continuous zoom and drag, and a flight between two of them, where both are drawn for a moment.
 - Text over the picture that stays sharp, and that a screen reader can read.
 - An algorithm that puts new shards in free places, and one that leads the threads around crystals and names. Both must know how much of the window the panel takes. The ones in the sketch are too simple for 400 links. In the prototype, one thread needed up to 60 ms to find its way. Thus a sigil must open with simple curves, and the threads find their ways after that (QR-01: 300 shards in 2 seconds).
 - Continuous drawing, because the links always move. The app must stop drawing when its window is not visible, or when the movement is off.
-- A simpler picture for a computer without a fast graphics card. The sketch lowers its resolution when it is slow.
+- A simpler picture for a computer without a fast graphics card. The sketch lowers its resolution when it is slow. The simpler picture needs all four forms, whole and broken, and it must show the star of a found shard.
+- A gem that changes into another form while it is visible: two gems at the same place for half a second
 - A way to read the "less motion" setting of the operating system.
 - Glass in each colour, calculated from one value, and a change of it in each picture while the pointer moves on the colour wheel.
 - For the settings, ordinary controls that a screen reader knows: a list, text fields, switches, tabs, and a control for a colour. The wheel itself is a control of our own.
@@ -1073,17 +1147,17 @@ For the later releases:
 - 100 exact pictures of 300 shards, in the memory and in the file. Most shards are the same at most stages, thus the app must store an equal shard only one time. The prototype does this, and it also makes the comparison of two stages fast.
 - The comparison of two stages, for each part of each shard: UI-12 and UI-17 are built on it.
 - The changes of a stage that wait for an answer must still be there after a restart (FR-76, acceptance 6).
-- A sky that can lose its colour, and crystals that break. Each shard can become unavailable, thus the pieces of each crystal must be ready or fast to calculate.
+- A sky that can lose its colour, and crystals that break. Each shard can become unavailable, thus the pieces of each crystal must be ready or fast to calculate. In the prototype, the pieces of one gem need 11 ms, and another stage can break many gems at the same time (QR-05: 0.2 seconds).
 - A horizontal strip with 100 stages that follows a drag and the wheel without a delay. A thread with moving light goes through it.
 - A table with two columns to select, which works with the keyboard and with a screen reader: each control says the name of its row and of its column.
 - Changes from outside, from the AI agent, that appear within two seconds without a move of the view or of the focus (FR-65).
 - An undo that knows steps of the agent and steps of the user (FR-53, AS-34).
 
-Speed of the sketch in Chrome on the computer of the client (RTX 5070), 1920 × 1080: 60 pictures per second in the sigil, with 50 crystals in one space, with an open text, and in the flight into a shard. One picture takes 2 to 4 ms. The value changes with the other programs that use the graphics card. Not tested: a slower graphics card, WSL, Firefox, and 300 shards.
+Speed of the sketch in Chrome on the computer of the client (RTX 5070), 1920 × 1080: 60 pictures per second in the sigil, with 50 crystals in one space, with an open text, and in the flight into a shard. One picture takes 2 to 4 ms. The value changes with the other programs that use the graphics card. Measured again on 2027-01-01, without the window around it: 50 mixed gems need 4.4 ms for one picture (calculated at 3840 × 2160 and then made smaller). The old prototype needed 3.6 ms with 50 single shards. At 60 pictures per second, one picture can take 16.7 ms. Not tested: a slower graphics card, WSL, Firefox, and 300 shards.
 
 ## 8. Decisions, assumptions and open questions
 
-The status "Proposal" shows that the decision comes from the designer, and that the client did not comment on it separately. All proposals were approved together with this document on 2026-12-28, also the ones for the stages (UD-85 to UD-97, and the changed ones UD-51 to UD-53, UD-57, UD-61, UD-63 and UD-80).
+The status "Proposal" shows that the decision comes from the designer, and that the client did not comment on it separately. All proposals were approved together with this document on 2026-12-28, also the ones for the stages (UD-85 to UD-97, and the changed ones UD-51 to UD-53, UD-57, UD-61, UD-63 and UD-80). The proposals for the gems (UD-101 to UD-108) were approved on 2027-01-01.
 
 These numbers are removed and not used again: UD-46, UD-54, UD-73 and UD-75 (a second group in the same arcanum, AS-42), and UD-56, UD-64, UD-71, UD-72, UD-74, UD-76, UD-78, UD-79 and UD-81 to UD-83 (events).
 
@@ -1110,8 +1184,8 @@ These numbers are removed and not used again: UD-46, UD-54, UD-73 and UD-75 (a s
 | UD-19 | Gates show the links that leave a space. Without them, a link to another space is invisible. | Approved by the client on 2026-12-28, with the look |
 | UD-20 | A shard without contents also opens as a space, and it is the place to read | Rejected by the client on 2026-12-28. UD-21 replaces it. |
 | UD-21 | The user zooms in on the crystal of a single shard and reads the text in it, in the same space | The zoom in the same space stays. The client moved the text out of the crystal on 2026-12-28 (UD-24). |
-| UD-22 | A single shard is slender, a shard with contents is wide | The difference is decided by the client on 2026-12-28. The shapes are approved with the look on 2026-12-28. |
-| UD-23 | A shard gets the wide shape when it gets its first inner shard, and the slender shape when it loses the last one | Proposal |
+| UD-22 | A single shard is slender, a shard with contents is wide | The difference is decided by the client on 2026-12-28. The shapes are approved with the look on 2026-12-28. UD-99 replaces the shapes. |
+| UD-23 | A shard gets the gem of a shard with contents when it gets its first inner shard, and loses it with the last one | Proposal. UD-106 says how it looks. |
 | UD-24 | The text of a single shard opens in the sky to the right of its crystal | Decided by the client on 2026-12-28 |
 | UD-25 | The image is next to the text, and not in the glass | Approved by the client on 2026-12-28, with the look |
 | UD-26 | The first letter is a normal book letter. A gothic letter was tested: H looked like "1A" and O like a zero, which is slow to read at the table. | Approved by the client on 2026-12-28, with the look |
@@ -1141,7 +1215,7 @@ These numbers are removed and not used again: UD-46, UD-54, UD-73 and UD-75 (a s
 | UD-51 | While there is a "Now", another stage exists only while the timeline is open. When it closes, the sky shows now. | Proposal, against R-14. The price: to work at another stage, about 250 px of the height belong to the timeline. |
 | UD-52 | At another stage than now, the sky has no colour and a golden frame. The frame is the exception to "no frames". | Proposal, against R-14 |
 | UD-53 | The next stage is always visible at the table, with "Next stage" | Proposal, so that the story goes on with one click |
-| UD-55 | An unavailable shard keeps its colour, its light and its form. A sigil that cannot be opened loses all three. | Proposal, against R-17. That both are shattered is decided by the client. |
+| UD-55 | An unavailable shard keeps its colour, its light and its form. A sigil that cannot be opened loses its colour and its light. | Proposal, against R-17. That both are shattered is decided by the client. |
 | UD-57 | A warning is at the stage where the problem begins, and not at all stages after it | Proposal, for UC-07. A sign at each later stage would repeat the same sentence many times. |
 | UD-58 | The work of the AI agent is in the sigil at once. "Keep" only closes the list. | Follows from Q-27: the agent needs no permission |
 | UD-59 | The button for undo says how many own changes go with it: "Undo all, and my 2 later changes" | Proposal, because of AS-34 |
@@ -1172,6 +1246,16 @@ These numbers are removed and not used again: UD-46, UD-54, UD-73 and UD-75 (a s
 | UD-96 | A sigil with changes that wait for an answer opens at this stage, and not at now | Follows from FR-76, acceptance 6. It is the only exception to UD-51. |
 | UD-97 | A new stage can stay without a name | Proposal. The number is sufficient, and at the table there is no time for a name. |
 | UD-98 | "Campaign" is now "Arcanum" (plural "arcana"), and "Constellation" is now "Sigil". "Arcanum" means a secret, and it is related to the name "Arcaneum". A sigil is a magic sign of points and lines, similar to shards with their threads. | Decided by the client on 2026-12-31 |
+| UD-99 | Each kind has its own gem: a blade for a shard, a kite for a clue, a drop for a revelation, a block for a shard with contents. Dark glass, and one star in the exact middle. The small splinters around a shard with contents are gone. | Accepted by the client on 2027-01-01, with the eleventh study |
+| UD-100 | Each kind lights up with the mark "Found", and only with it. A revelation does not light up by itself when all its clues are found. | Decided by the client on 2027-01-01 |
+| UD-101 | A shard with more than one mark: contents come before "revelation", and "revelation" before "clue". The orbit, the golden name and the golden thread show the rest. | Approved by the client on 2027-01-01. The accepted study has this sequence in "Harbour". The price: a clue with contents is not a kite. |
+| UD-102 | A sigil in the arcanum never has a star | Approved by the client on 2027-01-01, because it has no mark "Found" |
+| UD-103 | The orbit lies below the star, and a found clue on it is golden | Approved by the client on 2027-01-01. In the accepted study, the orbit crossed the star. |
+| UD-104 | The star of a found shard stays between its pieces when it becomes unavailable | Approved by the client on 2027-01-01. Found stays found (AS-23). |
+| UD-105 | Dim is darker and not transparent. A gem under the pointer and a selected gem become slightly lighter. | The slight light is decided by the client on 2027-01-01. White edges on the faces were rejected. The dim gem is approved on the same day. |
+| UD-106 | When the kind changes, the gem changes at its place in half a second. No other shard moves, also if two gems touch then. | Approved by the client on 2027-01-01. It follows rule 3 of the flows: nothing moves by itself. |
+| UD-107 | The gem of an open clue is 570 px high, and not 860 px | Approved by the client on 2027-01-01. Otherwise, the image becomes smaller, because a clue is wide. |
+| UD-108 | A dark colour makes a gem only a little darker | Approved by the client on 2027-01-01. The brightness of a gem must not look like a statement about "Found". |
 | UQ-01 | The requirements do not include the zoom, the spaces and the travel. | Closed on 2026-12-28: FR-56 and FR-57. The design agrees. |
 | UQ-02 | A shard that agrees with the search is in another space. | Closed on 2026-12-28: FR-27 has the proposal. |
 | UQ-03 | A revelation in another space does not show its warning in the view. | Closed on 2026-12-28: FR-05 has the proposal. |

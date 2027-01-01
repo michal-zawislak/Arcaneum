@@ -1,6 +1,6 @@
 # ADR 0005: One thread for the application, and a second one for files
 
-- Status: Proposed
+- Status: Accepted by the client on 2027-01-02
 - Requirements: FR-23, QR-01, QR-02, QR-05, QR-07. Later: FR-48, FR-65
 
 ## Context

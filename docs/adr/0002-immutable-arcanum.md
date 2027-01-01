@@ -1,6 +1,6 @@
 # ADR 0002: The arcanum is one immutable value
 
-- Status: Proposed
+- Status: Accepted by the client on 2027-01-02
 - Requirements: FR-10, FR-23, FR-24, FR-58, QR-01. Later: FR-25, FR-38, FR-52, FR-53, FR-76 to FR-78, QR-05
 
 ## Context

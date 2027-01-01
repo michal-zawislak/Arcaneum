@@ -1,6 +1,6 @@
 # ADR 0004: A shard remembers what it grew from, from release 1 on
 
-- Status: Proposed
+- Status: Accepted by the client on 2027-01-02
 - Requirements: FR-14, FR-21, QR-03. Later: FR-17 to FR-19, FR-22, AS-10, AS-16, AS-54
 
 ## Context

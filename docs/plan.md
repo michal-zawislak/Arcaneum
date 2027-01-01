@@ -1,18 +1,19 @@
 # Arcaneum: plan
 
-- Status: Proposed. It waits for the approval of the client, together with [architecture.md](architecture.md).
-- Date: 2026-12-28
-- Scope: release 1, all requirements with priority 1. 172 steps.
+- Status: Accepted by the client on 2027-01-02, together with [architecture.md](architecture.md)
+- Date: 2026-12-28. Last change: 2027-01-02, for the four gems of ui-design.md (UD-99 to UD-108): S174 to S176 are new, S021 comes earlier, and the steps that are not done yet have the new forms, sizes and light.
+- Scope: release 1, all requirements with priority 1. 175 steps.
 - Based on: [requirements.md](requirements.md), [ui-design.md](ui-design.md), [architecture.md](architecture.md) and the [ADRs](adr/)
 
 ## How to use this plan
 
-- One step at a time, in this sequence. A step that is added later gets the next free number, so that the other numbers stay: S171 comes after S003, and S172 and S173 after S009. S062 was removed, and its number is not used again. Each step is one element with its test, and after each step the project builds and all tests pass.
+- One step at a time, in this sequence. A step that is added later gets the next free number, so that the other numbers stay: S171 comes after S003, S172 and S173 after S009, and S174 to S176 after S012. S021 is also there, because S174 needs it. S062 was removed, and its number is not used again. Each step is one element with its test, and after each step the project builds and all tests pass.
 - Start a step with `/cpp-developer S001`, if possible in a new conversation.
 - The developer ticks a test or a condition after seeing it pass. The developer ticks the step in the overview when the client accepts it.
 - A step contains its full definition. If something is missing or does not work, the developer stops and asks. Changes of a definition are the work of `/software-architect`.
 - The steps say what an element does, and not how it is written in C++. Names such as `ArcanumSession` are used without a change.
 - "Bug of the caller" is a wrong use that the program prevents in a different place. It needs no error value.
+- "Crystal" and "gem" are the same thing: the picture of a shard. Its kind (S174) decides its form.
 - All positions and sizes in "units" are the units of `Position`. All sizes in "px" are pixels of a screen without scaling.
 - Quoted texts such as "Undo" are texts of the window.
 
@@ -37,6 +38,10 @@
 - [x] S010 Adapter `JsonArcanumStore`, first part
 - [x] S011 Adapter `WorkerRunner`
 - [x] S012 Renderer: `SkyItem` draws one crystal
+- [ ] S021 Value `Marks`
+- [ ] S174 Value `ShardKind`
+- [ ] S175 Sky: `CrystalShape`
+- [ ] S176 Renderer: the glass of the four gems
 - [ ] S013 Measurement: 50 crystals
 - [ ] S014 Window, first part: name and crystal
 - [ ] S015 Executable `arcaneum`, first part
@@ -48,7 +53,6 @@
 - [ ] S018 Value `Colour`
 - [ ] S019 Value `Position`
 - [ ] S020 Value `ImageName`
-- [ ] S021 Value `Marks`
 - [ ] S022 Value `Thread`
 - [ ] S023 Value `SeedOrigin`
 - [ ] S024 Value `Shard`
@@ -175,7 +179,7 @@
 - [ ] S125 Sky: `fitView`
 - [ ] S126 Sky: `Flight`
 - [ ] S127 Sky: `readingLayout`
-- [ ] S128 Sky: `CrystalShape`
+- [ ] S128 Sky: `CrystalShape`, variation and broken pieces
 - [ ] S129 Sky: `ShardLight`
 - [ ] S130 Sky: `orbitPlaces`
 - [ ] S131 Sky: `gatePlaces`
@@ -447,22 +451,104 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - [x] the crystal is visible on Windows (Direct3D 11) and in WSL (OpenGL with the graphics card), and the log has the name of the graphics device
   - [x] the client compared it with the prototype side by side and accepts it
 
+### S021 Value `Marks`
+- Requirements: FR-07, FR-11, FR-16, AS-08, AS-09
+- Depends on: S001 (Targets and checks on Windows)
+- Definition:
+  - fields: clue, revelation, found; each is on or off, and off at first. Each combination is permitted.
+  - value `Mark`: one of `clue`, `revelation`, `found`
+  - operations: with(mark, on) gives new marks; has(mark)
+- Tests:
+  - [ ] new marks are all off
+  - [ ] clue and revelation can be on at the same time
+
+### S174 Value `ShardKind`
+- Requirements: FR-02, FR-07, FR-16, UD-99, UD-101
+- Depends on: S021 (`Marks`)
+- Definition:
+  - one of `shard`, `clue`, `revelation`, `container`. It decides which gem the shard has (S175) and how much space it needs in the sky (S041).
+  - kindOf(marks, isContainer): the first one that is true: `container` if isContainer is on, `revelation` if the shard has this mark, `clue` if it has this mark, and else `shard`
+  - the mark found does not change the kind
+  - this is the only place with this sequence. All other elements get the kind and do not calculate it.
+- Tests:
+  - [ ] the eight combinations of clue, revelation and isContainer: four give `container`, two `revelation`, one `clue` and one `shard`
+  - [ ] the mark found changes none of them
+
+### S175 Sky: `CrystalShape`
+- Requirements: FR-07, FR-16, FR-56, UD-99
+- Depends on: S174 (`ShardKind`)
+- Definition:
+  - the first element of the target `sky`, without Qt
+  - a crystal is the space between flat faces. It has the height 1, and its middle is the point (0, 0, 0). Each face has a direction to the outside with the length 1, and a distance from the middle. x goes to the right, y up, and z to the viewer. A crystal has a maximum of 48 faces.
+  - shape(kind, variation): the faces. `variation` is a number from 0 up to 1, without 1. It makes the small differences between two crystals of one kind. The same input gives the same faces on each computer, except for rounding.
+  - the faces come from `GEMS` in `docs/ui-prototype.html`, with its values: the function `cut` for `shard`, `clue` and `revelation`, and the function `block` for `container`
+
+    | Kind | Form | Faces | Half width, as a part of the height | Movement |
+    |---|---|---|---|---|
+    | `shard` | slender blade | 28 | 0.14 to 0.19, at each angle | turns |
+    | `clue` | wide kite | 27 | 0.36 to 0.43, from the front | sways by 0.50 radians |
+    | `revelation` | drop | 45 | 0.22 to 0.27, at each angle | turns |
+    | `container` | broad block | 24 | 0.33 to 0.37, from the front | sways by 0.38 radians |
+
+  - poseAt(kind, variation, time in seconds): the angle around the vertical axis, the lean to the side, and the lift
+    - turns: starts at 6 × variation radians and goes on with 0.05 to 0.10 radians per second, to the left or to the right, both from the variation
+    - sways: the value of the table × sin(0.30 × time + 30 × variation), thus the front always stays visible
+    - lean: between −0.03 and 0.03 radians, from the variation. It does not change with the time.
+    - lift: 0.01 of the height × sin(0.55 × time + 40 × variation)
+  - turned(shape, pose): the faces after the turn, a nod of 0.08 radians to the viewer, and the lean (function `turn` of the prototype)
+- Tests:
+  - [ ] each kind has the number of faces of the table
+  - [ ] each shape is closed: for each kind and 40 variations, a ray from the middle in 1,000 directions meets a face at a distance below 0.53
+  - [ ] for each kind and 40 variations: the highest and the lowest point are 0.48 to 0.53 from the middle, and the half width is in the range of the table
+  - [ ] the same input gives the same faces, and another variation gives other faces
+  - [ ] a `clue` and a `container` never turn more than the value of the table. A `shard` and a `revelation` make a full turn in 62 to 126 seconds.
+
+### S176 Renderer: the glass of the four gems
+- Requirements: FR-11, FR-20, CON-01, QR-07, UD-99, UD-100
+- Depends on: S012 (`SkyItem`), S175 (`CrystalShape`)
+- Definition:
+  - replaces the crystal shader and the faces of S012, because the client accepted another glass after it. The new shader is the crystal shader of `docs/ui-prototype.html` (function `mystic` and the functions that it uses), with its values, and for each kind the values of `GEMS`: `glass`, `deep`, `long`, `lamps` and `way`.
+  - `shard` and `container` have the soft, flowing light. `clue` and `revelation` have the fine fibres.
+  - one light, in the exact middle of the crystal at each angle. The faces at the back catch it, and each face has its own share. Only the star is white.
+  - light 1 (found): the star, and the full light in the glass. Light 0 (not found): the same glass with 42 % of the light (`container`: 26 %) and without the star. Between them, both change softly.
+  - input of `SkyItem` in this step, in place of the one colour of S012:
+    - a list of crystals. Each has the position of its middle and its height in px, kind, variation, colour, and light from 0 to 1. A later one is in front of an earlier one.
+    - the time, and the motion as in S012
+    - the resolution: the number of calculated pixels for each pixel of the window, in each direction: 2, 1 or 0.6 (ADR 0006), at first 2. The picture is then made smaller or larger to the size of the item.
+  - at first, the list has one found `shard` in `#2c62c8` in the middle, 860 px high at a height of 1080 px
+  - one look for each calculated pixel. The smooth edges come from the resolution 2, and not any more from the eight looks of S012.
+  - not in this step: the sky in a `container` (S138), and the glow behind a crystal (S137). The sky is still one dark colour.
+  - `renderer` is the first target with Qt that imports a module of the core. If one of the compilers refuses this, stop and ask the architect (architecture.md, section 6).
+- Tests:
+  - [ ] the tests of S012 pass with the new input. The colour of a crystal is measured beside its star.
+  - [ ] each kind with the light 1, at eight different times: the brightest place is not more than 3 % of the height away from the middle of the crystal
+  - [ ] each kind with the light 0: its middle is not white, and the crystal is darker than with the light 1 and lighter than the sky
+  - [ ] two crystals in the list are at their places and have their colours
+  - [ ] the three resolutions give pictures of the same size, with the same colours beside the star and a difference of at most 10 %
+- Done when:
+  - [ ] the four gems are visible on Windows and in WSL
+  - [ ] the client compared them, found and not found, side by side with the case "The four gems" of the prototype (tab "Prototype", "The gems"), and accepts them. The `container` has no sky in it yet, and there is no glow behind the crystals.
+
 ### S013 Measurement: 50 crystals
 - Requirements: QR-07, R-27
-- Depends on: S012 (`SkyItem`)
+- Depends on: S176 (Renderer: the glass of the four gems)
 - Definition:
-  - a small program for measurements, not for the package: `SkyItem` draws 50 crystals in 10 columns and 5 rows for 30 seconds in a window of 1920 × 1080, and prints the average number of pictures per second, the longest time of one picture and the name of the graphics device
-  - it runs at the full, the normal and the reduced resolution of ADR 0006
+  - a small program for measurements, not for the package. It shows a picture for 30 seconds in a window of 1920 × 1080, and prints the average number of pictures per second, the longest time of one picture and the name of the graphics device.
+  - it does not wait for the screen. Otherwise, a screen with 60 pictures per second hides how much time is left.
+  - picture 1: 50 crystals in 10 columns and 5 rows. The kinds follow each other, first the four kinds not found, then the four kinds found, and so on.
+  - picture 2: one found `container` whose glass is as wide as the window, as in the flight into a shard (S126). This crystal has the most pixels.
+  - both pictures at the resolutions 2, 1 and 0.6 of S176, which are the full, the normal and the reduced level of ADR 0006
 - Tests:
   - [ ] the program ends by itself and prints the values
 - Done when:
-  - [ ] the values for the computer of the client on Windows and in WSL are in architecture.md, section 11
-  - [ ] if the normal level has less than 60 pictures per second on the computer of the client, stop and ask the architect
+  - [ ] the values for the computer of the client on Windows and in WSL are in architecture.md, section 11. For comparison: the prototype needs 4.4 ms for picture 1 at the resolution 2, with the RTX 5070.
+  - [ ] if the resolution 1 gives less than 60 pictures per second for one of the pictures on the computer of the client, stop and ask the architect
+  - [ ] if the resolution 2 gives less than 120 for one of them, the threads, the glow and the sky possibly have not enough time: ask the architect which level S135 starts with
 
 ### S014 Window, first part: name and crystal
 - Requirements: CON-02, FR-31
 - Screens: UI-08
-- Depends on: S009 (`CreateArcanum`), S172 (`GetArcanum`), S173 (`OpenArcanum`), S012 (`SkyItem`)
+- Depends on: S009 (`CreateArcanum`), S172 (`GetArcanum`), S173 (`OpenArcanum`), S176 (`SkyItem`)
 - Definition:
   - view model `StartModel`, first part: createArcanum(name, folder); properties: arcanum name, message of the last error, busy
   - a window of 1280 × 800 with `SkyItem`, one field for the name and the button "Create arcanum". The folder is the proposal of `CreateArcanum` in `Documents/Arcaneum`.
@@ -555,17 +641,6 @@ All values are immutable. If a step does not say something different, two values
 - Tests:
   - [ ] `chart-1a2b3c4d.jpg` is correct
   - [ ] `../secret.png`, `a/b.png`, `.png` and `notes.pdf` give `NotAnImageName`
-
-### S021 Value `Marks`
-- Requirements: FR-07, FR-11, FR-16, AS-08, AS-09
-- Depends on: S001 (Targets and checks on Windows)
-- Definition:
-  - fields: clue, revelation, found; each is on or off, and off at first. Each combination is permitted.
-  - value `Mark`: one of `clue`, `revelation`, `found`
-  - operations: with(mark, on) gives new marks; has(mark)
-- Tests:
-  - [ ] new marks are all off
-  - [ ] clue and revelation can be on at the same time
 
 ### S022 Value `Thread`
 - Requirements: FR-03
@@ -837,25 +912,28 @@ All values are immutable. If a step does not say something different, two values
   - [ ] contentsOf an unreadable sigil gives its reason
 
 ### S041 Rule `footprintOf`
-- Requirements: FR-08, FR-28
-- Depends on: S025 (`Footprint`), S003 (`Title`)
+- Requirements: FR-08, FR-28, UD-99, UD-103
+- Depends on: S025 (`Footprint`), S003 (`Title`), S174 (`ShardKind`)
 - Definition:
-  - glass sizes in units, which the window also uses:
+  - sizes of the crystals in units, which `sky` and the window also use. This is the only place with these numbers.
 
-    | Kind | Height | Half width of the glass | Half width of the orbit |
-    |---|---|---|---|
-    | single shard | 240 | 34 | – |
-    | single revelation | 290 | 41 | 93 |
-    | container | 320 | 80 | – |
-    | container and revelation | 320 | 80 | 138 |
-    | sigil in the arcanum | 300 | 75 | – |
+    | Kind | Height | Half width of the glass | Half width of the orbit | Half height of the orbit | Middle of the orbit below the middle of the glass |
+    |---|---|---|---|---|---|
+    | `shard` | 235 | 42 | – | – | – |
+    | `clue` | 190 | 82 | – | – | – |
+    | `revelation` | 262 | 68 | 89 | 18 | 43 |
+    | `container` | 272 | 99 | 117 | 23 | 61 |
 
-  - footprintOf(kind, title): halfWidth is the largest of glass, orbit and half of the name, plus 34. The name is 9.5 units for each character, with a maximum of 180. above is half of the height plus 36. below is half of the height plus 60. All values are rounded up.
-  - glassOf(kind): height and half width without the additions
+  - glassOf(kind): height and half width of the glass
+  - orbitOf(kind): the three numbers of the orbit. Only for `revelation` and `container`; for the others, it is a bug of the caller.
+  - footprintOf(marks, isContainer, title): the kind comes from kindOf. halfWidth is the largest of the glass, the orbit (only with the mark revelation) and half of the name, plus 34. The name is 9.5 units for each character, with a maximum of 180. above is half of the height plus 36. below is half of the height plus 60. All values are rounded up.
+  - a sigil in the arcanum is a container without marks
 - Tests:
-  - [ ] a single shard "Bob": halfWidth 68, above 156, below 180
-  - [ ] a single revelation with 40 characters: halfWidth 127, above 181, below 205
-  - [ ] a container and revelation "Docks": halfWidth 172
+  - [ ] a shard "Bob": halfWidth 76, above 154, below 178
+  - [ ] a clue "Wet boots": halfWidth 116, above 131, below 155
+  - [ ] a revelation with 40 characters: halfWidth 124, above 167, below 191
+  - [ ] a container "Docks": halfWidth 133; with the mark revelation, 151
+  - [ ] a clue that is also a revelation has the values of a revelation
 
 ### S042 Rule `findFreePlace`
 - Requirements: FR-01, FR-02, FR-14, FR-80
@@ -1368,11 +1446,13 @@ The first five steps are the services that the use cases share. Then each step i
   - input: owner, shard IDs, mark, on or off
   - result: for each revelation whose clue count or number of found clues changed: title, number of clues, found, missing
   - errors: `OwnerUnknown`, `SigilUnreadable`, `ShardUnknown`, `NothingSelected`, and `NoFoundInSeed` for the mark found in a seed
+  - only the marks change. The kind of the shard can change with them (S174), and thus the size of its crystal. No position changes, also if two crystals touch then (UD-106).
   - history: `MarkSet` or `MarkRemoved`. Shards that already have the value do not count; if none is left, there is no step.
 - Tests:
   - [ ] "Bloody letter" as a clue: "Docks" goes from 1 to 2 clues (FR-16)
   - [ ] found: the result says that "Docks" has 3 clues and 1 found (FR-12)
   - [ ] without the mark revelation, "Manor" has no clue count (FR-07)
+  - [ ] "Bloody letter" as a revelation: all positions in the sigil are the same as before
 
 ### S078 Use case `SetShardImage`
 - Requirements: FR-20, FR-26
@@ -1408,10 +1488,12 @@ The first five steps are the services that the use cases share. Then each step i
   - input: owner, shard IDs, container (empty: outside of all containers), position (can be empty)
   - with a position, the first shard goes there, and the others keep their distance to it. Without one, each shard gets a free place near the middle of the shards that are there.
   - errors: `OwnerUnknown`, `SigilUnreadable`, `ShardUnknown`, `NothingSelected`, `WouldContainItself` with the titles of the shard and the container
+  - with its first shard, a shard becomes a `container`, and with its last one it stops being one (S174, UD-23). Its crystal changes its size, but it keeps its position, and no other shard moves (UD-106).
   - history: `ShardsPutIn` with the name of the container or the sigil, and the place where the shards are now
 - Tests:
   - [ ] the three acceptance examples of FR-02
   - [ ] two shards without a position do not overlap in the container
+  - [ ] the first shard in "Manor": the position of "Manor" and of all shards near it is the same as before
 
 ### S081 Use case `DeleteShards`
 - Requirements: FR-01, FR-24 acceptance 1, AS-14
@@ -1568,9 +1650,9 @@ The first five steps are the services that the use cases share. Then each step i
 ### S092 Use case `GetArcanum`: sigils, seeds and clipboard
 - Requirements: FR-05, FR-31, FR-33
 - Screens: UI-04, UI-05, UI-06, UI-09, UI-16
-- Depends on: S172 (`GetArcanum`), S058 (`ArcanumSession`), S060 (`MissingClues`)
+- Depends on: S172 (`GetArcanum`), S058 (`ArcanumSession`), S060 (`MissingClues`), S174 (`ShardKind`)
 - Definition:
-  - new in the result: sigils with ID, name, position, number of shards, missing clues or `UnreadableReason`; seeds with ID, name, colour, clue, revelation, isSet, the numbers of shards and threads and the titles of the shards; usedColours (a maximum of 12); clipboard (empty, shards, or a sigil)
+  - new in the result: sigils with ID, name, position, number of shards, missing clues or `UnreadableReason`; seeds with ID, name, colour, clue, revelation, isSet, kind (kindOf for the shard of the seed; a set is a `container`), the numbers of shards and threads and the titles of the shards; usedColours (a maximum of 12); clipboard (empty, shards, or a sigil)
   - name, folder, errors and guarantee stay
 - Tests:
   - [ ] "Harbour" needs one more clue for "Docks"
@@ -1579,29 +1661,30 @@ The first five steps are the services that the use cases share. Then each step i
 ### S093 Use case `GetPlace`
 - Requirements: FR-04, FR-05, FR-07, FR-11, FR-12, FR-29, FR-56, FR-57
 - Screens: UI-01
-- Depends on: S058 (`ArcanumSession`), S034 (`threadsAt`), S033 (`checkClues`), S060 (`MissingClues`)
+- Depends on: S058 (`ArcanumSession`), S034 (`threadsAt`), S033 (`checkClues`), S060 (`MissingClues`), S174 (`ShardKind`)
 - Definition:
   - input: a `Place` that is not the arcanum
   - result:
     - path: from the arcanum to this place, with ID and name
-    - shards directly in it, in sequence: ID, title, colour, marks, position, isContainer, has an image, first line of the text, clue check (for a revelation, with the titles of the clues and if each one is found), clueFor (titles)
+    - shards directly in it, in sequence: ID, title, colour, marks, kind (kindOf), position, isContainer, has an image, first line of the text, clue check (for a revelation, with the titles of the clues and if each one is found), clueFor (titles)
     - threads: the entries of threadsAt
-    - gates: for each far shard: ID, title, colour, marks, isContainer, and the name of the place where it is
+    - gates: for each far shard: ID, title, colour, marks, kind, isContainer, and the name of the place where it is
     - missing clues of the full sigil; empty for a seed
   - errors: `OwnerUnknown`, `SigilUnreadable`, `ShardUnknown` if the container is not there
   - limits: less than 10 ms for 300 shards and 400 threads
 - Tests:
   - [ ] "Bloody letter" in "Manor" with a thread to "Docks" outside: the gate has "Docks" and "Harbour" (FR-57)
   - [ ] "Docks" has 2 clues, 1 missing, and the titles of its clues
+  - [ ] "Docks" is a revelation with a shard in it: its kind is `container`, and it also has its clue check
   - [ ] the limit for the time
 
 ### S094 Use case `GetShard`
 - Requirements: FR-04, FR-12, FR-20
 - Screens: UI-01 (panel), UI-02
-- Depends on: S058 (`ArcanumSession`), S033 (`checkClues`)
+- Depends on: S058 (`ArcanumSession`), S033 (`checkClues`), S174 (`ShardKind`)
 - Definition:
   - input: owner, shard ID
-  - result: all of the shard: title, text, colour, marks, image name and if the file is there, clue check with ID, title and found of each clue, clueFor with ID and title, linked: ID and title of all other shards with a thread from or to it (each one time), threads from and to it for "Delete a thread", isContainer, number of shards in it, the place where it is
+  - result: all of the shard: title, text, colour, marks, kind (kindOf), image name and if the file is there, clue check with ID, title and found of each clue, clueFor with ID and title, linked: ID and title of all other shards with a thread from or to it (each one time), threads from and to it for "Delete a thread", isContainer, number of shards in it, the place where it is
   - errors: `OwnerUnknown`, `SigilUnreadable`, `ShardUnknown`
 - Tests:
   - [ ] title, text, colour and image of "Butler" (FR-20)
@@ -1611,12 +1694,12 @@ The first five steps are the services that the use cases share. Then each step i
 ### S095 Use case `SearchShards`
 - Requirements: FR-27
 - Screens: UI-03
-- Depends on: S058 (`ArcanumSession`), S051 (`TextMatcher`)
+- Depends on: S058 (`ArcanumSession`), S051 (`TextMatcher`), S174 (`ShardKind`)
 - Definition:
   - input: sigil ID, search text
   - white space at the start and the end of the search text is removed. The empty text gives no search.
   - looks at the title and the text of all shards at each depth
-  - result: shards with the text in the title first, then those with it only in the text; both in the sequence of the shards. For each: ID, title, found, place, the names of its containers. If only the text agrees: the sentence with the first agreement, cut to 160 characters around it.
+  - result: shards with the text in the title first, then those with it only in the text; both in the sequence of the shards. For each: ID, title, kind (kindOf), colour, found, place, the names of its containers. If only the text agrees: the sentence with the first agreement, cut to 160 characters around it.
   - also: for each container, how many results are in it at each depth
   - errors: `OwnerUnknown`, `SigilUnreadable`
   - limits: less than 20 ms for 300 shards with 85 words each
@@ -1878,10 +1961,11 @@ The entry point of release 1 is the window. Its view models translate between QM
   - receives `ArcanumChanged` (reads the place again if its owner is in the event or listChanged is on) and `ArcanumClosed` (all lists and the selection are empty). It subscribes after `Navigation`, so that the place is already the new one.
   - texts below the names: "Clue for Docks", "2 of 3 clues, 1 more needed", "3 clues, 2 found", and "in Harbour" for gates
   - selection: a list of shard IDs, or one thread, or nothing. Commands: select, add to the selection, selectAll, selectNext(direction), clear. selectNext goes to the nearest shard in this direction.
-  - one sentence for a screen reader for each shard, for example "Butler, found, clue for Docks, holds 3 shards"
+  - one sentence for a screen reader for each shard, in this sequence: name, found, number of shards in it, clue, revelation. For example "Docks, found, holds 3 shards, clue, revelation". It needs both marks, because the form of the gem shows only one kind.
 - Tests:
   - [ ] a new text of one shard changes one entry, and the selection stays
   - [ ] selectNext to the right from the left one of two shards selects the right one
+  - [ ] the sentence for a found clue with one shard in it is "Kitchen, found, holds 1 shard, clue"
   - [ ] a deleted shard is not in the selection any more
   - [ ] undo removes the container that the person is in: the lists show the place outside
 
@@ -1890,7 +1974,8 @@ The entry point of release 1 is the window. Its view models translate between QM
 - Screens: UI-01, UI-04
 - Depends on: S109 (`PlaceModel`), S072 (`AddShard`), S073 (`UseSeed`), S066 (`CreateSigil`), S092 (`GetArcanum`)
 - Definition:
-  - state: nothing, or a pale crystal with: position, kind (shard, clue, seed, sigil), container, what it will be connected with, and the text for the empty field ("Name", "Name of person", "Name of the clue for Docks")
+  - state: nothing, or a pale crystal with: position, what it becomes (shard, clue, seed, sigil), its `ShardKind`, container, what it will be connected with, and the text for the empty field ("Name", "Name of person", "Name of the clue for Docks")
+  - the pale crystal already has the kind that it will have: `clue` for a clue, the kind of the seed for a seed, `container` for a sigil, and else `shard`
   - commands: addAt(position), addInside(shard), addLinked(shard), addClue(revelation), addFromSeed(seed, position), addAtFreePlace; accept(name), cancel
   - accept with an empty name is cancel. Only accept calls a use case. A seed that is a set needs no name and is used at once.
   - addLinked: the thread goes from the shard to the new one. addClue: the new shard is a clue, and the thread goes to the revelation. The new crystal is 330 units to the side of the old one that is nearer to the middle, and 60 units lower, at a free place.
@@ -1899,6 +1984,7 @@ The entry point of release 1 is the window. Its view models translate between QM
   - [ ] addAt, accept("Docks") calls AddShard one time with the position
   - [ ] cancel calls no use case
   - [ ] addClue for "Docks" calls AddShard with clue and `To` "Docks"
+  - [ ] the pale crystal of addClue has the kind `clue`
 
 ### S111 View model `EditModel`
 - Requirements: FR-01, FR-02, FR-07, FR-08, FR-11, FR-16, FR-34
@@ -1977,6 +2063,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 - Screens: UI-03
 - Depends on: S108 (`Navigation`), S095 (`SearchShards`), S096 (`SearchSigils`)
 - Definition:
+  - each result also has its kind and its colour, for the small gem in the list (S144). A sigil is a `container` in `#2c62c8`.
   - properties: text, results, selected result, message, dim (the shards of the place that do not agree), inside (the number of results for each container)
   - before the first letter: the last five shards that were open since the start of the app
   - in the arcanum, it finds sigils
@@ -2020,7 +2107,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 - Depends on: S107 (`StatusModel`), S092 (`GetArcanum`), S088 (`AddSeed`), S089 (`RenameSeed`), S090 (`DeleteSeed`), S087 (`SaveAsSeed`), S114 (`ShardModel`), S108 (`Navigation`), S056 (`EventBus`)
 - Definition:
   - receives `ArcanumOpened`, `ArcanumChanged` (reads the seeds again if a seed is in the event or listChanged is on) and `ArcanumClosed` (the list is empty)
-  - list of the seeds; the selected one with name, colour, clue, revelation, text and image. For a seed that is not a set, these are the values of its shard, and changes use the same use cases as for a shard.
+  - list of the seeds; each has its kind and its colour for the small gem (S144); the selected one with name, colour, clue, revelation, text and image. For a seed that is not a set, these are the values of its shard, and changes use the same use cases as for a shard.
   - for a set: "It adds 3 shards and 2 threads: The attack, Leader, Hiding place."
   - commands: select, add, rename, remove, changeInSky (goes to the space of the seed), saveSelection(name, ifTaken)
   - `SeedNameTaken`: "There is already a seed 'Place'."; for saveSelection also "Replace it" and "Use another name"
@@ -2084,12 +2171,12 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 
 ### S125 Sky: `fitView`
 - Requirements: FR-56, UD-49
-- Depends on: S124 (`Camera`), S041 (`glassOf`)
+- Depends on: S124 (`Camera`), S041 (`glassOf`, `orbitOf`)
 - Definition:
-  - input: window size, width of the panel (0 if it is hidden), rectangles at the edge that must stay free (name and path, search and warning), items with kind, position and title
+  - input: window size, width of the panel (0 if it is hidden), rectangles at the edge that must stay free (name and path, search and warning), items with kind, with an orbit or not, gate or not, position and title
   - result: the camera with the largest zoom that shows all items, with margins of 40 px on the left and the right, 26 px at the top and 74 px at the bottom, and with no item under a free rectangle. For equal zooms, the one nearest to the middle.
   - the largest zoom is 0.85 for 0 or 1 item, 1 for 2 or 3, and 1.25 for more. Without items: zoom 0.85 in the middle of the free part.
-  - the rectangle of an item at zoom z, in pixels: half width is the largest of the orbit × 1.1 z, the glass × z, and the smaller one of 95 and 4.8 × characters + 6. The height is the glass × z, plus 36 below; 52 for a gate or a sigil; 56 for a name of 20 characters or more.
+  - the rectangle of an item at zoom z, in pixels: half width is the largest of the orbit × 1.1 z (if the item has one), the glass × z, and the smaller one of 95 and 4.8 × characters + 6. The height is the glass × z, plus 36 below; 52 for a gate or a sigil; the glass of a gate is 0.72 of glassOf; 56 for a name of 20 characters or more.
 - Tests:
   - [ ] 50 random items in windows of 1366 × 768 and 1920 × 1080: each one is in the free part, and none is under a free rectangle
   - [ ] with the panel, all items are to the right of it
@@ -2109,48 +2196,52 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - [ ] with less motion, at(0) is the target
 
 ### S127 Sky: `readingLayout`
-- Requirements: FR-20, section "Spaces" of ui-design.md
-- Depends on: S124 (`Camera`), S041 (`footprintOf`)
+- Requirements: FR-20, UD-107, section "Spaces" of ui-design.md
+- Depends on: S124 (`Camera`), S041 (`glassOf`, `orbitOf`)
 - Definition:
   - input: window size, kind of the shard, with an image or not
   - unit u: the smaller one of width / 1920 and height / 1080, between 0.78 and 1.4
-  - crystal: 0.80 of the window height, on the left. Text: a column of 560u, 132u to the right of the crystal or its orbit. Image: 400u × 500u, 58u to the right of the text. The group is in the middle of the window.
+  - crystal: 0.80 of the window height, on the left. A `clue` is wide, thus it has only 0.528, and the text and the image keep their size. Text: a column of 560u, 132u to the right of the crystal or its orbit. Image: 400u × 500u, 58u to the right of the text. The group is in the middle of the window.
   - if there is not enough space (margins of 42 px): the image becomes smaller first and disappears below 170 px, then the column becomes smaller
   - result: the camera, and the rectangles for the text and the image
 - Tests:
-  - [ ] 1920 × 1080: text 560 wide, image 400 × 500, crystal 864 high
+  - [ ] 1920 × 1080: text 560 wide, image 400 × 500, crystal 864 high. With a `clue`, the crystal is 570 high, and the text and the image are the same.
   - [ ] 1100 × 700 with an image: nothing overlaps, and everything is in the window
 
-### S128 Sky: `CrystalShape`
-- Requirements: FR-33, FR-56, UD-22, UD-23
-- Depends on: S016 (`ShardId`)
+### S128 Sky: `CrystalShape`, variation and broken pieces
+- Requirements: FR-33, UD-42, UD-99. Later: FR-40, for the same pieces
+- Depends on: S175 (`CrystalShape`), S016 (`ShardId`, `SigilId`)
 - Definition:
-  - a crystal is the space between flat faces. Each face has a direction and a distance, for a crystal with the height 1.
-  - shape(kind, ID): single shards have 6 sides and the half width 0.14, containers have 7 sides and 0.25. The small differences between two crystals come from the ID, thus a shard always has the same crystal.
-  - the faces come from the function `cut` of the prototype, with its values: a crown, a ring of small faces, long sides and a foot
-  - turned(angle, lean): the faces after a turn around the vertical axis and a small lean
-  - pieces(shape, ID): the crystal in 11 pieces, for a sigil that cannot be opened (function `shatter`): for each piece the faces, the middle and the direction of its drift
+  - variationOf(ID): the variation of S175 for a shard or a sigil, from all 16 bytes of the ID. Thus a shard always has the same crystal, also on another computer. Two IDs that follow each other give numbers that are not near each other, because the first half of an ID is only the time.
+  - pieces(kind, variation): the same crystal in 11 pieces, from the function `shatter` of the prototype. For each piece: its faces around its own middle (a maximum of 48), the place of its middle in the crystal, its radius, how far it drifts, and two numbers from 0 to 1 for its own slow movement.
+  - the points for the pieces come from the full width of the form, thus the wide forms have no straight cuts at their sides
+  - limits: less than 3 ms for one crystal in the release build. In release 2, 50 crystals can break at the same time, and QR-05 permits 0.2 seconds for this.
 - Tests:
-  - [ ] each shape is closed: a ray from the middle in 1,000 directions meets a face at a distance below 0.6
-  - [ ] the same ID gives the same shape
-  - [ ] the 11 pieces do not overlap, and together they fill at least 95 % of the crystal
+  - [ ] 1,000 IDs that follow each other: each tenth of the range from 0 to 1 has 50 to 150 of them
+  - [ ] the same ID gives the same variation and the same pieces
+  - [ ] for each kind and 10 variations: there are 11 pieces, they do not overlap, and together they fill at least 99 % of the crystal
+  - [ ] the limit for the time
 
 ### S129 Sky: `ShardLight`
-- Requirements: FR-11, FR-20, UD-69
-- Depends on: S018 (`Colour`)
+- Requirements: FR-11, FR-20, FR-29, UD-69, UD-100, UD-102, UD-105, UD-108
+- Depends on: S018 (`Colour`), S021 (`Marks`)
 - Definition:
-  - from the colour of a shard: the pale light (the colour with 74 % white), the deep colour (the colour itself), both also in linear light, and the brightness of the light in the crystal: 1 for found, 0.35 for a clue that is not found, 0.6 for all others
-  - selected: a bright edge. Dim (search, or another shard is selected): 0.42.
+  - from the colour of a shard: the pale light (the colour with 74 % white), the deep colour (the colour itself), both also in linear light, and the brightness of its glass. The brightness is 0.52 if the largest of red, green and blue is at most 30 %, and 1 from 54 % on, with a soft change between them.
+  - light: 1 with the mark found, and else 0. The rule is the same for each kind: a revelation does not light up by itself when all its clues are found. A sigil and a pale crystal always have 0. S176 says what the light does in the glass.
+  - slight light, a sum: 0.35 under the pointer (0.80 for the target of a drag), and 0.55 for a selected shard. It has no star, thus it does not look like found.
+  - dimness, a product that starts at 1: 0.22 if the search does not find the shard, 0.42 if other shards are selected and no thread connects it with them, 0.28 if another text is open, 0.50 for a gate that is not open
 - Tests:
-  - [ ] #2c62c8 gives the pale light #c8d6f1
+  - [ ] #2c62c8 gives the pale light #c8d6f1 and the brightness 1; #5a3a1e gives the brightness 0.58
   - [ ] for each corner and each middle of an edge of the colour cube with a brightness of at least 35 %, the pale light has a contrast of at least 7:1 to #05070f
+  - [ ] a revelation with three found clues, which is not found itself, has the light 0
+  - [ ] a selected shard under the pointer that is not found: light 0, slight light 0.90
 
 ### S130 Sky: `orbitPlaces`
-- Requirements: FR-04, FR-05, FR-12
-- Depends on: S033 (`ClueCheck`), S041 (`footprintOf`)
+- Requirements: FR-04, FR-05, FR-12, UD-103
+- Depends on: S033 (`ClueCheck`), S041 (`orbitOf`)
 - Definition:
-  - input: a revelation, its clues with their positions in this space, and how many are missing
-  - an ellipse around the crystal: half width 0.32 of the height for a single shard and 0.43 for a container; half height 0.082 and 0.105; leaned by −0.13 radians
+  - input: a revelation with its kind, its clues with their positions in this space, and how many are missing
+  - an ellipse with the sizes of orbitOf, leaned by −0.13 radians. Its middle is below the middle of the crystal, thus it never crosses the star.
   - one place for each clue, a maximum of 8, plus one for each missing clue, thus never fewer than 3; all with the same distance on the ellipse
   - of 24 turns of the ellipse, it takes the one with the shortest ways from the clues to their places, and avoids places behind the crystal
   - each place: position, and one of clue, found clue, missing
@@ -2158,16 +2249,17 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - [ ] two clues: three places, one is missing
   - [ ] ten clues: eight places
   - [ ] each clue has a different place
+  - [ ] for both kinds with an orbit, each point of the ellipse is at least 0.09 of the height away from the middle of the crystal
 
 ### S131 Sky: `gatePlaces`
 - Requirements: FR-57
-- Depends on: S041 (`footprintOf`), S034 (`threadsAt`)
+- Depends on: S041 (`glassOf`, `footprintOf`), S034 (`threadsAt`)
 - Definition:
-  - a gate is 180 units high. It is as near as possible to the shard that its thread comes from, outside of the rectangle around all shards if possible, and at least 210 units in x or its height in y away from all shards and other gates.
+  - a gate is the crystal of the far shard in its own kind, with 0.72 of its height and width, and without an orbit. It is as near as possible to the shard that its thread comes from, outside of the rectangle around all shards if possible, and away from all shards and other gates: the middles are at least 210 units apart in x, or in y at least half of both heights plus 115 units.
   - the way: all points in steps of 30 units, up to 330 units outside of the rectangle, 400 at the bottom. A point inside the rectangle costs 260 more than its distance.
   - a gate keeps its place as long as it is free
 - Tests:
-  - [ ] ten gates and 30 shards: nothing overlaps
+  - [ ] ten gates and 30 shards of mixed kinds: nothing overlaps
   - [ ] a new shard far away does not move a gate
 
 ### S132 Sky: `routeThread`
@@ -2198,20 +2290,25 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - [ ] the destructor ends in less than 50 ms, and ThreadSanitizer finds nothing
 
 ### S134 Sky: `SkyScene`
-- Requirements: FR-04, FR-05, FR-11, FR-29, FR-56, QR-07
-- Depends on: S128 (`CrystalShape`), S129 (`ShardLight`), S130 (`orbitPlaces`), S131 (`gatePlaces`), S133 (`RouteWorker`), S126 (`Flight`)
+- Requirements: FR-04, FR-05, FR-11, FR-29, FR-56, QR-07, UD-102, UD-106
+- Depends on: S175 (`CrystalShape`), S128 (variation and pieces), S129 (`ShardLight`), S130 (`orbitPlaces`), S131 (`gatePlaces`), S133 (`RouteWorker`), S126 (`Flight`)
 - Definition:
-  - all that the renderer needs for one picture, as plain numbers: camera, sky (which photo, tint, brightness, place), crystals (rectangle, turned faces, light, edge, dim, inside another sky or not, gate), orbits with their places, threads (points, kind, light, dim, direction), and a second space with the progress during a flight
-  - input of the builder: a `SkyPlace`, the selection, the shards that the search makes dim, the camera and the time. It leaves out what is outside of the window.
-  - `SkyPlace`: one space as plain data: for each crystal the ID, kind, title, colour, marks, position and clue check; the gates; the entries of threadsAt. It does not use a type of the application, so that `sky` depends only on the domain.
-  - movements: a changed position glides in 0.6 seconds; a new crystal appears in 0.4 seconds; a run of light goes along the thread to the orbit when a clue is found (1.2 seconds), but the mark is there at once; the turn and the levitation of the crystals; the drift of the near stars
+  - all that the renderer needs for one picture, as plain numbers: camera, sky (which photo, tint, brightness, place), crystals (rectangle, kind, variation, turned faces, colours and brightness, light, slight light, dimness, opacity, with the sky of its own space in it or not), orbits with their places, threads (points, kind, light, dim, direction), and a second space with the progress during a flight
+  - input of the builder: a `SkyPlace`, the selection, the shard under the pointer, the target of a drag, the open shard, the shards that the search makes dim, the camera and the time. It leaves out what is outside of the window.
+  - `SkyPlace`: one space as plain data: for each crystal the ID, kind, title, colour, marks, position, clue check, and if it is pale or cut; the gates; the entries of threadsAt. It does not use a type of the application, so that `sky` depends only on the domain.
+  - opacity: 1, and 0.5 for a pale crystal, 0.4 for a cut shard. Only these two are transparent. A dim crystal is not.
+  - when a shard gets or loses the mark found, its light changes in 0.5 seconds. The place on the orbit becomes "found clue" when the run of light arrives there.
+  - when the kind of a shard changes, two crystals are at its place for 0.5 seconds: the new one, and in front of it the old one, which fades. No other crystal moves.
+  - movements: a changed position glides in 0.6 seconds; a new crystal appears in 0.4 seconds; a run of light goes along the thread to the orbit when a clue is found (1.2 seconds), but the mark is there at once; the pose of each crystal (S175); the drift of the near stars
   - each space has one of ten skies, from its ID
   - with the motion off, the time stands still, and changes are there at once
   - limits: less than 1 ms for 50 shards and 60 threads
 - Tests:
-  - [ ] a found clue has the light 1, and its place on the orbit is "found clue"
+  - [ ] a found clue has the light 1 after 0.5 seconds, and its place on the orbit is "found clue" after its run of light
+  - [ ] a clue gets its first inner shard: after 0.25 seconds there are two crystals at its place, a `container` and a `clue`, and after 0.5 seconds only the `container`
+  - [ ] a sigil and a pale crystal have the light 0
   - [ ] a selected shard: its threads are bright, all others are dim (FR-29)
-  - [ ] with the motion off, two scenes at different times are equal
+  - [ ] with the motion off, two scenes at different times are equal, and a change of the kind or of the mark found is complete at once
   - [ ] the limit for the time
 
 ### S135 Sky: `QualityLadder`
@@ -2222,7 +2319,7 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - input: the time of each picture, and how many pictures per second the screen can show
   - one level down: the average of 1.5 seconds is below 50 pictures per second, or below 90 % of a screen with less than 60
   - one level up: not before 60 seconds, only when the person enters a new space, and only if one picture took less than 40 % of its time. A level that failed two times is not tried again until the next start.
-  - the start: `Normal`, or `Simple` if the graphics device is the processor
+  - the start: `Full`, or `Simple` if the graphics device is the processor. The client accepted the smooth edges of `Full`, thus the app starts with them and goes down only if the computer is too slow. S013 can change this.
   - pictures during the first second, during a change of the window size, or while the window is not visible do not count
 - Tests:
   - [ ] 40 pictures per second for 1.5 seconds: one level down
@@ -2231,9 +2328,9 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 
 ### S136 Renderer: sky and near stars
 - Requirements: FR-56, section 6 of ui-design.md
-- Depends on: S012 (`SkyItem`), S134 (`SkyScene`)
+- Depends on: S176 (`SkyItem`), S134 (`SkyScene`)
 - Definition:
-  - `SkyItem` now draws a `SkyScene`. This pass: a photo of a nebula, calm and dark, with the same average brightness for each photo; the faint chart with the script; near stars that shift when the view moves
+  - `SkyItem` now draws a `SkyScene`, in place of the list of S176. The program of S013 gives it a scene with the same crystals. This pass: a photo of a nebula, calm and dark, with the same average brightness for each photo; the faint chart with the script; near stars that shift when the view moves
   - the picture is mirrored at its edges, thus the sky has no end
   - the photos are resources of the app. They are loaded when they are necessary, in less than 100 ms, on a different thread.
 - Tests:
@@ -2243,27 +2340,34 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - [ ] the client compared two skies with the prototype
 
 ### S137 Renderer: all crystals
-- Requirements: FR-11, FR-20, FR-29, QR-07
-- Depends on: S136 (Renderer: sky and near stars), S128 (`CrystalShape`)
+- Requirements: FR-11, FR-20, FR-29, QR-07, UD-105, UD-108
+- Depends on: S136 (Renderer: sky and near stars), S176 (Renderer: the glass of the four gems)
 - Definition:
-  - each crystal of the scene with its own faces, colours, light, edge and dimness; the glass bends the real sky behind it; a halo behind it. Gates are small and dim.
+  - each crystal of the scene with its own faces, colours, brightness, light, slight light, dimness and opacity. The glass is the one of S176, and now it bends the real sky behind it.
+  - slight light: the full crystal gets lighter by 0.10 × the slight light, in its pale light. No lines at its edges: the client rejected them.
+  - dimness: the colour of the crystal is multiplied with it. The crystal does not become transparent, thus no thread behind it is visible in its glass.
+  - a glow behind each crystal in its colour (the shader `F_HALO` of the prototype, with its values): weak without the mark found, and strong with it. Rays fall from a found `clue`. Gates and pale crystals have only a very weak glow.
   - all crystals of one picture in one pass, from the back to the front
 - Tests:
-  - [ ] a scene with two crystals has their colours at their middles
-  - [ ] a dim crystal is darker than the same one without dim
+  - [ ] a scene with two crystals has their colours beside their middles
+  - [ ] a dim crystal is darker than the same one without dim, and a white thread behind it does not change the picture of its glass
+  - [ ] a crystal with the slight light is lighter at each place, and its edges do not change more than its faces
+  - [ ] the sky beside a found crystal is brighter than beside the same one that is not found
 - Done when:
   - [ ] 50 crystals: the values of S013 are not more than 10 % worse
 
 ### S138 Renderer: containers and the flight
-- Requirements: FR-56
+- Requirements: FR-56, UD-99
 - Depends on: S137 (Renderer: all crystals), S126 (`Flight`)
 - Definition:
-  - a container shows the sky of its own space in the glass, in its colour, and some small splinters around it
+  - a `container` shows the sky of its own space in the glass, in its colour (function `inner` of the prototype). This sky has its own light, thus it is also visible without the mark found. A found `container` has its star in front of it.
   - the flight: the crystal comes near, the light bends, and the sky in the crystal becomes the sky of the new space. Both spaces are drawn only during the flight.
 - Tests:
+  - [ ] two containers with the same colour and different skies have different pictures, and a `shard` shows no sky of its own
   - [ ] at the progress 0 the picture is the outer space, and at 1 the inner one, each without a difference to a picture without a flight
 - Done when:
-  - [ ] the client compared the flight with the prototype
+  - [ ] the client compared the flight, and the `container` with and without its star, with the prototype
+  - [ ] picture 2 of S013 (one `container` as wide as the window) with its sky: at least 60 pictures per second at the resolution 1 on the computer of the client
 
 ### S139 Renderer: threads
 - Requirements: FR-03, FR-29
@@ -2278,12 +2382,16 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - [ ] with the motion off, two pictures are equal
 
 ### S140 Renderer: orbits
-- Requirements: FR-04, FR-05, FR-12
+- Requirements: FR-04, FR-05, FR-12, UD-103
 - Depends on: S139 (Renderer: threads), S130 (`orbitPlaces`)
 - Definition:
-  - a thin ellipse, behind and in front of the crystal; one body for each clue, a star for a found one, and an empty ring with a broken orange line for a missing one
+  - a thin ellipse below the middle of the crystal, one half behind the glass and one half in front of it. A gate has no orbit.
+  - one body for each clue: golden and bright for a found one, and dark glass for one that is not found. The star of a crystal stays the only white light, thus no body is white. A missing clue is an empty ring with a broken orange line.
+  - the radius of a body is 0.034 of the height of the crystal, and 0.030 for a `container`, but never more than 24 px
 - Tests:
   - [ ] a scene with one missing clue has orange pixels at its place, and without it none
+  - [ ] the body of a found clue has more red than blue, and it is darker than the star of a found revelation
+  - [ ] the star of a found revelation is the same with and without its orbit
 - Done when:
   - [ ] found, not found and missing are easy to distinguish in a picture without colours
 
@@ -2292,30 +2400,31 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Depends on: S140 (Renderer: orbits), S135 (`QualityLadder`)
 - Definition:
   - all passes before this one draw into a picture with a larger range of light. The bright parts become soft in six steps down and up, and go on top of it. Then the final picture gets the range of the screen, and a light noise against stripes.
-  - the levels `Full`, `Normal` and `Reduced` change the resolution: 2, 1 and 0.6 for each direction
+  - the levels `Full`, `Normal` and `Reduced` change the resolution: 2, 1 and 0.6 for each direction. At 2, one pixel of the window is the mean of four calculated ones, each with the weight 1 / (1 + its brightest colour). Thus the star and the edges stay smooth.
   - the sky never becomes as bright as the text: behind a rectangle for text, a soft shade
 - Tests:
   - [ ] each level gives a picture with the same colours at the middles of the crystals, with a difference of at most 10 %
 - Done when:
-  - [ ] the client compared the full picture of "Harbour" with the prototype and accepts it
+  - [ ] the client compared the full picture of "Harbour", and the cases "The four gems", "All marks" and "Colours", with the prototype and accepts them
   - [ ] 60 pictures per second at the level that the ladder selects on the computer of the client (QR-07, acceptance 1)
 
 ### S142 Renderer: shattered sigil
 - Requirements: FR-33, UD-42
 - Depends on: S141 (Renderer: glow and final picture), S128 (`CrystalShape`)
 - Definition:
-  - the 11 pieces drift slowly apart, grey, without light and without a sky in them
+  - a sigil that cannot be opened is a `container` in 11 pieces that drift slowly apart (function `pieces` of the prototype, for a sigil). They are grey, without light, without a star and without a sky in them.
 - Tests:
-  - [ ] the picture has no strong colour at the pieces
+  - [ ] the picture has no strong colour and no white place at the pieces
 
 ### S143 Renderer: the simple picture
 - Requirements: QR-07
 - Depends on: S141 (Renderer: glow and final picture)
 - Definition:
-  - level `Simple`: at its start, the renderer draws each shape one time in grey into a picture (single, container, gate, shattered). Then each crystal is this picture with its colour and its light. The sky is a small copy of the photo. Threads are plain lines, golden or silver. Orbits stay.
+  - level `Simple`: at its start, the renderer draws the four kinds and the shattered `container` one time in grey, without a star, and one star with its glow. Then each crystal is the picture of its kind with its colour, brightness, light, slight light and dimness. It levitates, but it does not turn, and all crystals of one kind are equal. A found crystal has the white star in its middle. A gate is the picture of its kind, smaller. The sky is a small copy of the photo. Threads are plain lines, golden or silver. Orbits stay.
   - the flight is a soft change between the two spaces
 - Tests:
   - [ ] the test pictures of S137, S139 and S140 also pass at this level (QR-07, acceptance 3)
+  - [ ] the four kinds have four different pictures, and a found crystal of each kind has its star
 - Done when:
   - [ ] 50 shards and 60 threads: at least 30 pictures per second with the processor in WSL, or the real value is in architecture.md, section 11
 
@@ -2325,8 +2434,9 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Definition:
   - the letters Junicode (names) and Alegreya (all other text) as resources, with their licence texts
   - one file with all colours, text sizes and distances, by their role in ui-design.md
-  - own controls: text button, switch (dark while it is off, golden with a point while it is on), text field, list, menu, box, soft shade behind text at the edge
-  - each control has a name for a screen reader, a visible focus, and at least 24 × 24 px
+  - own controls: text button, switch (dark while it is off, golden with a point while it is on), text field, list, menu, box, small gem, soft shade behind text at the edge
+  - the small gem is for lists, menus and settings: a line drawing of one of the four kinds in the colour of the shard, with the paths `ICON` of the prototype. Its lines have the pale light, and it is filled with the colour at 33 %. It has no name for a screen reader, because it is always beside one.
+  - each control has a name for a screen reader, a visible focus, and at least 24 × 24 px. The small gem is a picture and not a control to click.
 - Tests:
   - [ ] each control works with the keyboard only
   - [ ] the contrast of each text colour to its ground is at least 4.5:1
@@ -2339,14 +2449,17 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Depends on: S144 (Window: colours, letters and controls), S141 (Renderer: glow and final picture), S109 (`PlaceModel`)
 - Definition:
   - `PlaceModel` also gives the `SkyPlace` of the current space, and during a flight the one of the next space
-  - each shard and each gate is one item with its name, the star, and the line below it (clue count, "in Harbour", "2 inside"). It stays under its crystal while the view moves.
+  - each shard and each gate is one item with its name, the golden star if it is found, and the line below it (clue count, "in Harbour", "2 inside"). It stays under its crystal while the view moves.
   - the width of a name: a maximum of 190 px, and less if another name is near; three lines and then "…". The full name comes with the pointer, the selection and the screen reader.
+  - the name of a clue is golden, also if its gem has another form. The names of dim shards get only a little darker, and keep a contrast of 4.5:1.
+  - the shard under the pointer gets the slight light (S129)
   - with more shards than can have a name, the names disappear and come back with the zoom
   - click selects, Shift and click adds, a click on the sky removes the selection. Arrow keys go to the next shard. All shards are one stop for Tab.
   - a thread can be selected with a click, up to 8 px beside it
 - Tests:
   - [ ] a click on the name and a click on the crystal select the same shard
   - [ ] arrow keys and Tab as in the table "Keys"
+  - [ ] the names of a clue and of a clue with contents are golden, and the name of a revelation is not
   - [ ] a moved camera moves the names by the same number of pixels as the crystals
 
 ### S146 Window: move, zoom, enter and leave
@@ -2382,10 +2495,11 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Depends on: S146 (Window: move, zoom, enter and leave), S110 (`AddModel`), S119 (`SeedsModel`)
 - Definition:
   - right-click on the sky, the menu key, or "Add" at the bottom left. Content and states as in UI-04. Near the edge of the window, the menu opens to the other side.
-  - the pale crystal with the cursor in its name. Enter or a click beside it accepts, Escape removes it. Ctrl+N at a free place near the middle.
+  - the pale crystal, half transparent and in the form of its kind, with the cursor in its name. Enter or a click beside it accepts, Escape removes it. Ctrl+N at a free place near the middle.
   - an empty place says "Nothing here yet. Right-click anywhere to add the first shard."
 - Tests:
   - [ ] right-click, "Add shard", a name, Enter: the shard is where the right-click was
+  - [ ] "Add clue" shows a pale kite, before a name is typed
   - [ ] Escape in the menu and in the name changes nothing
   - [ ] the same only with the keyboard
 
@@ -2397,10 +2511,11 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - the actions below the name of one shard and of some shards, as in UI-01; the menu with all actions, their keys and their sequence, as in UI-09; the same actions at the lower edge of the panel
   - F, F2, Delete, Ctrl+C, Ctrl+X, Ctrl+V
   - rename: the cursor in the name above the crystal
-  - "Delete a thread" with its list, "Colour" with five crystals, "Save as seed" with the name in the field
+  - "Delete a thread" with its list, "Clue" and "Revelation" change the gem of the shard at once, at its place; "Colour" with five small gems in the form of the shard, "Save as seed" with the name in the field
 - Tests:
   - [ ] each entry of the menu calls its command, with the pointer and with the keyboard
   - [ ] F marks "Bloody letter" as found, and F again removes the mark
+  - [ ] "Clue" on: the gem is a kite after 0.5 seconds, and no shard has another position. Undo brings the blade back.
   - [ ] F in a text field writes the letter f
 
 ### S150 Window: drag shards
@@ -2464,7 +2579,7 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Screens: UI-02
 - Depends on: S149 (Window: actions at a shard and the shard menu), S127 (`readingLayout`), S114 (`ShardModel`)
 - Definition:
-  - open: double-click, Enter, or zoom until the crystal is 480 px high; only the crystal under the pointer opens. Close: Escape, Backspace, a click on the sky, or zoom out. The arrow keys go to the next text.
+  - open: double-click, Enter, or zoom until the crystal is 490 px high (a `clue`: 325 px); only the crystal under the pointer opens. Close: Escape, Backspace, a click on the sky, or zoom out. The arrow keys go to the next text.
   - the text in the sky next to the crystal, as in "Spaces" of ui-design.md: thread of light under the name, large first letter in line, links, image, actions always at the same height, a long text scrolls
   - to copy the text gives the full words
   - a gate with a single shard opens in the same way
@@ -2511,7 +2626,7 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Screens: UI-03
 - Depends on: S155 (Window: open shard, for reading), S116 (`SearchModel`)
 - Definition:
-  - Ctrl+F or the field at the top right; list, texts and keys as in UI-03; all other shards become dim, and nothing moves
+  - Ctrl+F or the field at the top right; list, texts and keys as in UI-03, with the small gem at each result; all other shards become dim, and nothing moves
 - Tests:
   - [ ] the four acceptance examples of FR-27
   - [ ] Ctrl+F, "wet", Enter, F: the shard is found, with seven keys (FL-08)
@@ -2521,9 +2636,10 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Screens: UI-05, UI-04
 - Depends on: S159 (Window: search), S142 (Renderer: shattered sigil), S117 (`ArcanumModel`), S113 (`ClipboardModel`)
 - Definition:
-  - the sigils as wide crystals in the blue `#2c62c8`, because a sigil has no colour of its own, in the same sky with the same movements as shards; the menu of a sigil; the reason for a shattered one; "Settings" at the top right; the empty state
+  - the sigils as crystals of the kind `container` in the blue `#2c62c8`, because a sigil has no colour of its own. They never have a star. They are in the same kind of sky and have the same movements as shards; the menu of a sigil; the reason for a shattered one; "Settings" at the top right; the empty state
 - Tests:
   - [ ] create, enter, leave and copy a sigil
+  - [ ] no sigil has a star, also if all its shards are found
   - [ ] a shattered sigil shows its reason and does not open
   - [ ] with 101 sigils, the last one opens (FR-15)
 
@@ -2544,9 +2660,10 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Screens: UI-06, UI-15
 - Depends on: S161 (Window: start, new arcanum, last arcana), S158 (Window: colour), S119 (`SeedsModel`)
 - Definition:
-  - the page above the dimmed sky; list and form as in UI-06; "Change its shards in the sky" goes to the space of the seed, and one step out returns to the page
+  - the page above the dimmed sky; list and form as in UI-06, with the small gem of each seed in the list. It changes at once with the switches "Clue" and "Revelation" and with the colour; "Change its shards in the sky" goes to the space of the seed, and one step out returns to the page
   - in the space of a seed, there is no "Found" and no warning for missing clues
 - Tests:
+  - [ ] "Clue" on for the seed "Person": its small gem is a kite
   - [ ] change the text of "Person" and use the seed: the new shard has the new text, the old one does not
   - [ ] a new shard in the set "Ambush" is there when the seed is used
 
@@ -2632,7 +2749,7 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
 - Requirements: QR-01, QR-02, QR-03, QR-04, QR-07
 - Depends on: S168 (Package for Windows), S169 (Package for Ubuntu)
 - Definition:
-  - all measurements with the packages, not with a development build
+  - all measurements with the packages, not with a development build. The 50 shards of QR-07 have all four kinds, and half of them are found.
 - Tests:
   - [ ] QR-01: 300 shards, 400 threads and 30 images are visible in 2 seconds on the computer of the client
   - [ ] QR-07, acceptance 1: 60 pictures per second for 30 seconds
@@ -2647,33 +2764,33 @@ Each requirement with priority 1, and the steps that name it:
 | Requirement | Steps |
 |---|---|
 | FR-01 Create, change and delete a shard | S016, S024, S029, S031, S042, S047, S072, S074, S081, S098, S110, S111, S145, S148, S151 |
-| FR-02 Put a shard in a shard | S024, S028, S030, S042, S072, S080, S086, S111, S150 |
+| FR-02 Put a shard in a shard | S024, S028, S030, S042, S072, S080, S086, S111, S150, S174 |
 | FR-03 Connect two shards | S022, S028, S032, S072, S082, S110, S112, S139, S152 |
 | FR-04 Show the clue count | S033, S082, S093, S094, S109, S114, S130, S134, S140, S147, S155 |
 | FR-05 Show a warning for too few clues | S033, S056, S060, S082, S092, S093, S108, S109, S110, S117, S130, S134, S140, S145, S154, S160 |
-| FR-07 Mark a shard as a revelation | S021, S029, S033, S077, S093, S111, S149 |
+| FR-07 Mark a shard as a revelation | S021, S029, S033, S077, S093, S111, S149, S174, S175 |
 | FR-08 Arrange shards on request | S025, S041, S046, S071, S084, S111, S151, S153 |
 | FR-10 Cancel an arrangement | S019, S057, S079, S084, S091, S153 |
-| FR-11 Mark a shard as found | S021, S029, S077, S093, S109, S111, S129, S134, S137, S145, S149 |
+| FR-11 Mark a shard as found | S021, S029, S077, S093, S109, S111, S129, S134, S137, S145, S149, S176 |
 | FR-12 Show the found clues of a target | S033, S077, S093, S094, S109, S114, S130, S140, S145, S155 |
 | FR-13 Save a seed | S016, S035, S037, S047, S087, S088, S119, S162 |
 | FR-14 Use a seed | S023, S036, S038, S042, S073, S110, S148 |
 | FR-15 Number of sigils | S016, S040, S066, S096, S160 |
-| FR-16 Mark a shard as a clue | S021, S029, S033, S072, S077, S111, S149 |
-| FR-20 Contents of a shard | S003, S017, S018, S020, S024, S029, S050, S074, S075, S076, S078, S094, S101, S114, S115, S127, S129, S137, S147, S149, S155, S156, S157, S158 |
+| FR-16 Mark a shard as a clue | S021, S029, S033, S072, S077, S111, S149, S174, S175 |
+| FR-20 Contents of a shard | S003, S017, S018, S020, S024, S029, S050, S074, S075, S076, S078, S094, S101, S114, S115, S127, S129, S137, S147, S149, S155, S156, S157, S158, S176 |
 | FR-21 Start text in a seed | S017, S037, S038, S073, S119, S162 |
 | FR-23 Automatic save | S007, S011, S048, S049, S055, S056, S058, S059, S064, S065, S075, S099, S107, S114, S120, S122, S156, S164 |
 | FR-24 Undo | S026, S031, S054, S056, S057, S058, S068, S075, S081, S091, S106, S107, S114, S122, S164 |
 | FR-26 Copy to a different computer | S004, S006, S010, S020, S049, S050, S061, S078, S100, S101, S118, S161, S169, S173 |
 | FR-27 Search | S051, S095, S102, S116, S145, S159 |
 | FR-28 Few thread crossings | S025, S041, S043, S044, S045, S046, S084, S132 |
-| FR-29 Follow a thread | S093, S109, S132, S134, S137, S139, S145 |
+| FR-29 Follow a thread | S093, S109, S129, S132, S134, S137, S139, S145 |
 | FR-31 Create and delete arcana and sigils | S003, S004, S005, S006, S008, S009, S010, S014, S039, S040, S047, S049, S061, S063, S066, S067, S068, S092, S100, S117, S118, S160, S161, S163, S172, S173 |
 | FR-32 Change and delete a seed | S026, S037, S040, S088, S089, S090, S119, S162 |
 | FR-33 Data that the app cannot read | S006, S010, S027, S039, S040, S049, S061, S092, S100, S105, S106, S117, S128, S142, S160, S173 |
 | FR-34 Move a shard | S019, S024, S029, S030, S070, S079, S111, S150 |
 | FR-35 Remove a thread | S032, S083, S112, S149, S152 |
-| FR-56 Move between shards with contents | S026, S028, S034, S093, S108, S109, S124, S125, S126, S128, S134, S136, S138, S146 |
+| FR-56 Move between shards with contents | S026, S028, S034, S093, S108, S109, S124, S125, S126, S134, S136, S138, S146, S175 |
 | FR-57 Threads that leave an area | S034, S093, S109, S131, S147, S155 |
 | FR-58 Redo | S054, S056, S057, S058, S091, S106, S107, S114, S164 |
 | FR-59 See an image in the full window | S050, S114, S157 |
@@ -2683,8 +2800,8 @@ Each requirement with priority 1, and the steps that name it:
 | QR-02 No lost work | S006, S010, S048, S049, S059, S065, S075, S100, S114, S120, S123, S156, S163, S170 |
 | QR-03 Old sigils | S010, S061, S100, S170 |
 | QR-04 No network | S166, S168, S170 |
-| QR-07 Smooth movement | S007, S011, S012, S013, S133, S134, S135, S137, S141, S143, S146, S165, S170 |
-| CON-01 | S001, S002, S012, S015, S122, S168, S169, S171 |
+| QR-07 Smooth movement | S007, S011, S012, S013, S133, S134, S135, S137, S141, S143, S146, S165, S170, S176 |
+| CON-01 | S001, S002, S012, S015, S122, S168, S169, S171, S176 |
 | CON-02 | S014, S015, S144 |
 | CON-04 | S001, S015, S122 |
 
@@ -2697,6 +2814,6 @@ Not in this plan, because they have priority 2 or 3: FR-09, FR-17 to FR-19, FR-2
 These are wishes of the client without a requirement yet. They are not in release 1 and have no steps. Before one of them gets steps, `/requirements-analyst` writes its requirement.
 
 - **A gem with more than one colour** (client, 2027-01-01). A shard can have two or more colours that run into each other in the glass.
-  - It changes: `Colour` in `Shard` and in the seeds (S018, S023, S024), the file format, the colour wheel (UI-16), `ShardLight` (S129) and the crystal shader (S137).
+  - It changes: `Colour` in `Shard` and in the seeds (S018, S023, S024), the file format, the colour wheel (UI-16), `ShardLight` (S129) and the crystal shader (S176).
   - Release 1 needs no preparation: a shard with one colour stays valid, and its file can be read as a gem with one colour.
   - To decide: how many colours, where they meet in the gem, and how the contrast rule of S129 works with more than one pale light.

@@ -1,6 +1,6 @@
 # ADR 0003: An arcanum is a folder with JSON files
 
-- Status: Proposed
+- Status: Accepted by the client on 2027-01-02
 - Requirements: FR-15, FR-23, FR-26, FR-33, QR-02, QR-03. Later: FR-25, FR-38, FR-75
 
 ## Context
