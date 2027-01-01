@@ -88,9 +88,10 @@ flowchart TB
     REN["renderer<br>SkyItem, shaders"]
   end
   subgraph app["application"]
-    UC["use_cases"]
+    UC["use_cases<br>interfaces"]
+    INT["interactors"]
     SES["services<br>ArcanumSession, History, AutoSave"]
-    BUS["services<br>EventBus"]
+    BUS["events<br>EventBus"]
     PORT["ports"]
   end
   DOM["domain<br>Arcanum, Snapshot, Shard, rules"]
@@ -99,14 +100,18 @@ flowchart TB
     IM["images, text"]
     SY["system<br>clock, IDs, worker, log"]
   end
-  MAIN --> WIN & ad
+  MAIN --> WIN & INT & ad
   WIN --> VM & REN
   VM --> UC
   VM --> SKY
   REN --> SKY
-  UC --> SES --> PORT
+  INT -->|implement| UC
+  INT --> SES --> PORT
+  INT --> PORT
+  UC --> PORT
   SES -->|publishes| BUS
   VM -->|subscribes| BUS
+  INT --> DOM
   UC --> DOM
   SES --> DOM
   SKY --> DOM
@@ -146,13 +151,13 @@ flowchart TB
 | `BackgroundRunner` | Work on a different thread | [S007](plan.md#s007-port-backgroundrunner) |
 | `Clock`, `IdSource`, `TextMatcher` | Time; new IDs; search without a difference between capital and small letters | [S048](plan.md#s048-port-clock), [S047](plan.md#s047-port-idsource), [S051](plan.md#s051-port-textmatcher) |
 | **Use cases** | | |
-| `CreateArcanum`, `OpenArcanum`, `CloseArcanum`, `ListRecentArcana`, `SaveInAnotherFolder` | Arcana (UC-06) | [S009](plan.md#s009-use-case-createarcanum), [S062](plan.md#s062-use-case-createarcanum-lock-and-last-arcana), [S061](plan.md#s061-use-case-openarcanum), [S065](plan.md#s065-use-case-closearcanum), [S063](plan.md#s063-use-case-listrecentarcana), [S064](plan.md#s064-use-case-saveinanotherfolder) |
+| `CreateArcanum`, `OpenArcanum`, `CloseArcanum`, `ListRecentArcana`, `SaveInAnotherFolder` | Arcana (UC-06) | [S009](plan.md#s009-use-case-createarcanum), [S173](plan.md#s173-use-case-openarcanum-first-part), [S061](plan.md#s061-use-case-openarcanum-lock-images-and-last-place), [S065](plan.md#s065-use-case-closearcanum), [S063](plan.md#s063-use-case-listrecentarcana), [S064](plan.md#s064-use-case-saveinanotherfolder) |
 | `CreateSigil`, `RenameSigil`, `DeleteSigil`, `CopySigil`, `MoveSigils`, `ArrangeSigils` | Sigils (UC-06) | [S066](plan.md#s066-use-case-createsigil), [S067](plan.md#s067-use-case-renamesigil), [S068](plan.md#s068-use-case-deletesigil), [S069](plan.md#s069-use-case-copysigil), [S070](plan.md#s070-use-case-movesigils), [S071](plan.md#s071-use-case-arrangesigils) |
 | `AddShard`, `RenameShard`, `WriteShardText`, `ColourShards`, `MarkShards`, `SetShardImage`, `MoveShards`, `PutShards`, `DeleteShards` | Shards (UC-01, UC-02, UC-04) | [S072](plan.md#s072-use-case-addshard), [S074](plan.md#s074-use-case-renameshard), [S075](plan.md#s075-use-case-writeshardtext), [S076](plan.md#s076-use-case-colourshards), [S077](plan.md#s077-use-case-markshards), [S078](plan.md#s078-use-case-setshardimage), [S079](plan.md#s079-use-case-moveshards), [S080](plan.md#s080-use-case-putshards), [S081](plan.md#s081-use-case-deleteshards) |
 | `ConnectShards`, `DisconnectShards`, `ArrangeShards`, `TakeShards`, `PasteShards` | Threads, arrangement, clipboard (UC-01, UC-03) | [S082](plan.md#s082-use-case-connectshards), [S083](plan.md#s083-use-case-disconnectshards), [S084](plan.md#s084-use-case-arrangeshards), [S085](plan.md#s085-use-case-takeshards), [S086](plan.md#s086-use-case-pasteshards) |
 | `UseSeed`, `SaveAsSeed`, `AddSeed`, `RenameSeed`, `DeleteSeed` | Seeds (UC-05). The shards of a seed change with the same use cases as those of a sigil. | [S073](plan.md#s073-use-case-useseed), [S087](plan.md#s087-use-case-saveasseed), [S088](plan.md#s088-use-case-addseed), [S089](plan.md#s089-use-case-renameseed), [S090](plan.md#s090-use-case-deleteseed) |
 | `UndoRedo`, `RememberView` | Undo and redo; last place, panel, motion, window | [S091](plan.md#s091-use-case-undoredo), [S097](plan.md#s097-use-case-rememberview) |
-| `ReadArcanum`, `ReadPlace`, `ReadShard`, `SearchShards`, `SearchSigils` | What the window shows. They change nothing. | [S092](plan.md#s092-use-case-readarcanum), [S093](plan.md#s093-use-case-readplace), [S094](plan.md#s094-use-case-readshard), [S095](plan.md#s095-use-case-searchshards), [S096](plan.md#s096-use-case-searchsigils) |
+| `GetArcanum`, `GetPlace`, `GetShard`, `SearchShards`, `SearchSigils` | What the window shows. They change nothing. | [S172](plan.md#s172-use-case-getarcanum-first-part), [S092](plan.md#s092-use-case-getarcanum-sigils-seeds-and-clipboard), [S093](plan.md#s093-use-case-getplace), [S094](plan.md#s094-use-case-getshard), [S095](plan.md#s095-use-case-searchshards), [S096](plan.md#s096-use-case-searchsigils) |
 
 ### Adapters
 
@@ -182,7 +187,11 @@ flowchart TB
 src/
   domain/
   application/
-    services/  use_cases/  ports/
+    ports/         interfaces for what the application needs
+    use_cases/     one interface for each use case
+    events/        EventBus, its events, StepInfo, SaveState
+    interactors/   the implementations of the use cases
+    services/      ArcanumSession, History, AutoSave
   adapters/
     storage/     JSON files, lock, settings. No Qt.
     qt/          images, text comparison
@@ -201,26 +210,35 @@ tests/           one test program for each target, and the example arcana of eac
 | Target | Can use | Cannot use |
 |---|---|---|
 | `domain` | The standard library | Everything else |
-| `application` | `domain` | Qt, JSON, files, threads |
-| `adapters_storage` | `application`, glaze | Qt |
-| `adapters_system` | `application`, spdlog | Qt |
-| `adapters_qt` | `application`, Qt Core, Qt Gui | Qt Quick |
+| `application_ports` | `domain` | Qt, JSON, files, threads |
+| `application_events` (`EventBus`, its events, and the values in them: `StepInfo`, `SaveState`), from [S054](plan.md#s054-value-stepinfo) | `domain` | Qt, JSON, files, threads |
+| `application_use_cases` | `application_ports`, `application_events`, `domain` | `application`, Qt, JSON, files, threads |
+| `application` (interactors and services) | `application_use_cases`, `application_ports`, `application_events`, `domain` | Qt, JSON, files, threads |
+| `adapters_storage` | `application_ports`, glaze | `application`, `application_use_cases`, Qt |
+| `adapters_system` | `application_ports`, spdlog | `application`, `application_use_cases`, Qt |
+| `adapters_qt` | `application_ports`, Qt Core, Qt Gui | `application`, `application_use_cases`, Qt Quick |
 | `sky` | `domain` | Qt, `application` |
 | `renderer` | `sky`, Qt Quick, Qt Gui (QRhi) | `application`, adapters |
-| `view_models` | `application`, `sky`, Qt Core, Qt Gui | Adapters, `renderer` |
+| `view_models` | `application_use_cases`, `application_events`, `sky`, Qt Core, Qt Gui | `application`, adapters, `renderer` |
 | `window` | `view_models`, `renderer`, Qt Quick | Adapters |
 | `arcaneum` (executable) | Everything | – |
 
-**The build enforces this:** each row is a build target that links only what the row permits, with private dependencies. Each target has a test program that links only this target. A forbidden dependency thus does not compile or does not link ([S001](plan.md#s001-targets-and-checks-on-windows)).
+**The build enforces this:** each row is a build target that links only what the row permits, with private dependencies. Each target has a test program that links only this target. `application_use_cases` has none, because it contains only interfaces. A forbidden dependency thus does not compile or does not link ([S001](plan.md#s001-targets-and-checks-on-windows)).
+
+The application has more than one target for these reasons:
+
+- `application_use_cases` is separate from `application`, so that an entry point cannot use an interactor or `ArcanumSession`. Only the executable knows the interactors.
+- `application_ports` is separate from `application_use_cases`, so that an adapter cannot call a use case.
+- `application_events` is separate from `application`, so that a view model can subscribe to events without seeing `ArcanumSession`.
 
 Rules that the build cannot see, and that a review checks:
 
-- An entry point uses the interface of a use case, never its interactor and never `ArcanumSession`. Only the executable knows the interactors.
+- An entry point does not use a port. It sees the ports only because the errors of some use cases come from them.
 - An entry point receives events from the `EventBus`, but it never publishes one. A receiver does not change the arcanum.
 - A view model contains no rule. What is permitted, counted or stored comes from a use case.
 - `sky` and `renderer` contain no texts. Names and sentences are the work of `view_models` and `window`.
 
-**Names:** `AddShard` is the interface of a use case, and `AddShardInteractor` is its implementation. Ports have the name of the need (`ArcanumStore`), and adapters the name of the technology (`JsonArcanumStore`).
+**Names:** `AddShard` is the interface of a use case, in `use_cases/`, and `AddShardInteractor` is its implementation, in `interactors/`. Ports have the name of the need (`ArcanumStore`), and adapters the name of the technology (`JsonArcanumStore`).
 
 **C++ modules:** the targets without Qt use named modules and `import std`, as in Grimoire. The targets with Qt use headers, because the code generator of Qt needs them, and import the modules of the core. [S001](plan.md#s001-targets-and-checks-on-windows) proves this on Windows and [S002](plan.md#s002-the-same-targets-and-checks-on-ubuntu) on Ubuntu. If one compiler refuses it, the developer proposes an ADR for the full project.
 
@@ -246,7 +264,7 @@ sequenceDiagram
   S->>S: new step in the history
   S->>B: publish ArcanumChanged(owner, step)
   B->>P: ArcanumChanged(owner, step)
-  P->>P: ReadPlace, only different entries change
+  P->>P: GetPlace, only different entries change
   Note over B: All other receivers get the same event,<br>for example AutoSave and StatusModel.
   U-->>E: Docks: 3 clues, 1 found
   E-->>W: "Docks: 1 of 3 clues found"
@@ -421,7 +439,7 @@ What changes in the elements of release 1:
 | **The speed on a slow computer is not known** (R-27). The computer for the game table is the computer of the client, with an RTX 5070. A laptop without a separate graphics card is much slower, and there is none to test with. | The quality levels: a slow computer gets the simple picture without traced glass (QR-07). Measure again before the client uses a different computer at the table. |
 | **WSL uses the processor for OpenGL without a special setting.** | The executable sets it (ADR 0006). [S015](plan.md#s015-executable-arcaneum-first-part) and [S013](plan.md#s013-measurement-50-crystals) check it. |
 | **C++ modules and Qt in one program** can fail with one of the compilers. | [S001](plan.md#s001-targets-and-checks-on-windows) and [S002](plan.md#s002-the-same-targets-and-checks-on-ubuntu) check this first. The fallback is headers for the full project. |
-| **Release 1 is large** (171 steps, R-07). | After phase 1 and phase 8 there is a program that runs. In phase 9, each step is a visible part. |
+| **Release 1 is large** (172 steps, R-07). | After phase 1 and phase 8 there is a program that runs. In phase 9, each step is a visible part. |
 | An arrangement without crossings is possible only for threads without a loop in any direction. | FR-28 asks only for this case. For all others, the app makes few crossings, and not zero. |
 | The folder `images/` only grows. | Accepted in ADR 0003. A function to clean up can come later. |
 

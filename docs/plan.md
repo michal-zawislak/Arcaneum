@@ -2,12 +2,12 @@
 
 - Status: Proposed. It waits for the approval of the client, together with [architecture.md](architecture.md).
 - Date: 2026-12-28
-- Scope: release 1, all requirements with priority 1. 171 steps.
+- Scope: release 1, all requirements with priority 1. 172 steps.
 - Based on: [requirements.md](requirements.md), [ui-design.md](ui-design.md), [architecture.md](architecture.md) and the [ADRs](adr/)
 
 ## How to use this plan
 
-- One step at a time, in this sequence. A step that is added later gets the next free number, so that the other numbers stay: S171 comes after S003. Each step is one element with its test, and after each step the project builds and all tests pass.
+- One step at a time, in this sequence. A step that is added later gets the next free number, so that the other numbers stay: S171 comes after S003, and S172 and S173 after S009. S062 was removed, and its number is not used again. Each step is one element with its test, and after each step the project builds and all tests pass.
 - Start a step with `/cpp-developer S001`, if possible in a new conversation.
 - The developer ticks a test or a condition after seeing it pass. The developer ticks the step in the overview when the client accepts it.
 - A step contains its full definition. If something is missing or does not work, the developer stops and asks. Changes of a definition are the work of `/software-architect`.
@@ -31,7 +31,9 @@
 - [x] S006 Port `ArcanumStore`, first part
 - [x] S007 Port `BackgroundRunner`
 - [x] S008 Service `ArcanumSession`, first part
-- [ ] S009 Use case `CreateArcanum`
+- [x] S009 Use case `CreateArcanum`
+- [ ] S172 Use case `GetArcanum`, first part
+- [ ] S173 Use case `OpenArcanum`, first part
 - [ ] S010 Adapter `JsonArcanumStore`, first part
 - [ ] S011 Adapter `WorkerRunner`
 - [ ] S012 Renderer: `SkyItem` draws one crystal
@@ -95,8 +97,7 @@
 - [ ] S058 `ArcanumSession`: changes and clipboard
 - [ ] S059 Service `AutoSave`
 - [ ] S060 Rule for views `MissingClues`
-- [ ] S061 Use case `OpenArcanum`
-- [ ] S062 Use case `CreateArcanum`: lock and last arcana
+- [ ] S061 Use case `OpenArcanum`: lock, images and last place
 - [ ] S063 Use case `ListRecentArcana`
 - [ ] S064 Use case `SaveInAnotherFolder`
 - [ ] S065 Use case `CloseArcanum`
@@ -126,9 +127,9 @@
 - [ ] S089 Use case `RenameSeed`
 - [ ] S090 Use case `DeleteSeed`
 - [ ] S091 Use case `UndoRedo`
-- [ ] S092 Use case `ReadArcanum`
-- [ ] S093 Use case `ReadPlace`
-- [ ] S094 Use case `ReadShard`
+- [ ] S092 Use case `GetArcanum`: sigils, seeds and clipboard
+- [ ] S093 Use case `GetPlace`
+- [ ] S094 Use case `GetShard`
 - [ ] S095 Use case `SearchShards`
 - [ ] S096 Use case `SearchSigils`
 - [ ] S097 Use case `RememberView`
@@ -224,7 +225,7 @@
 
 ## Phase 1: Walking skeleton
 
-The thinnest path: the game master types the name of an arcanum, the app writes the folder, and the window shows the name above one real crystal. It proves the three connections with the most risk: core and Qt in one program, own GPU passes on Windows and in WSL, and files on a different thread.
+The thinnest path: the game master types the name of an arcanum, the app writes the folder and opens it, and the window shows the name above one real crystal. It proves the three connections with the most risk: core and Qt in one program, own GPU passes on Windows and in WSL, and files on a different thread.
 
 ### S001 Targets and checks on Windows
 - Requirements: CON-01, CON-04
@@ -277,10 +278,10 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - Qt is compiled one time for each system and kept for all checks and for later runs
   - the README shows if the checks pass, the number of tests and the coverage in percent. The full coverage report is a page on GitHub.
 - Tests:
-  - [ ] all checks pass on GitHub
-  - [ ] a later run does not compile Qt again
+  - [x] all checks pass on GitHub
+  - [x] a later run does not compile Qt again
 - Done when:
-  - [ ] each badge in the README on GitHub shows a value, and the coverage badge opens the report
+  - [x] each badge in the README on GitHub shows a value, and the coverage badge opens the report
 
 ### S004 Value `FolderName`
 - Requirements: FR-26, FR-31
@@ -354,19 +355,50 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
 ### S009 Use case `CreateArcanum`
 - Requirements: FR-31
 - Screens: UI-08
-- Depends on: S006 (`ArcanumStore`), S007 (`BackgroundRunner`), S008 (`ArcanumSession`), S004 (`FolderName`)
+- Depends on: S006 (`ArcanumStore`), S007 (`BackgroundRunner`), S004 (`FolderName`)
 - Definition:
   - input: name (text), folder (absolute path), `done`
-  - result, given to `done`: the arcanum is open in the session. It has no sigils.
+  - result, given to `done`: nothing. The arcanum is in the folder, and it has no sigils. It is not open: `OpenArcanum` opens it with the same folder.
   - errors, given to `done`: `TitleEmpty`, `TitleTooLong`, `NotUtf8`, `AlreadyAnArcanum`, `NotWritable`, `DiskFull`, `WriteFailed`
-  - guarantee: after an error, the session is as before
+  - guarantee: `done` is never called inside the call
   - second operation proposeFolder(base folder, name): base folder and the `FolderName` of the name. For a name that is not a correct title, the base folder and `Arcanum`.
   - uses: `ArcanumStore` create, in a work of `BackgroundRunner`
 - Tests:
-  - [ ] "Drowned Coast" is created, stored and open
-  - [ ] an empty name gives `TitleEmpty`, and the store is not used
-  - [ ] `AlreadyAnArcanum` from the store is given to `done`, and the session stays closed
-  - [ ] the folder for "a:b" in `D:\Games` ends with `a b`
+  - [x] "Drowned Coast" is created and stored
+  - [x] an empty name gives `TitleEmpty`, and the store is not used
+  - [x] `AlreadyAnArcanum` from the store is given to `done`, and the arcanum that was there stays as it is
+  - [x] the folder for "a:b" in `D:\Games` ends with `a b`
+
+### S172 Use case `GetArcanum`, first part
+- Requirements: FR-31
+- Depends on: S008 (`ArcanumSession`)
+- Definition:
+  - what the window shows of the open arcanum. It changes nothing.
+  - input: none
+  - result: name (`Title`) and folder (absolute path) of the open arcanum. It is given back at once, without `done`, because nothing is read from the disk.
+  - errors: none. To read while no arcanum is open is a bug of the caller.
+  - guarantee: the result is a copy. It stays the same when the arcanum changes or another one is opened.
+  - used only on the application thread
+  - S092 adds the sigils, the seeds, the colours and the clipboard
+- Tests:
+  - [ ] "Drowned Coast" is open in `D:\Games\Drowned Coast`: the result has this name and this folder
+  - [ ] "North Coast" is opened after that: a new result has its name and its folder, and the first result is as before
+
+### S173 Use case `OpenArcanum`, first part
+- Requirements: FR-26, FR-31, FR-33
+- Depends on: S006 (`ArcanumStore`), S007 (`BackgroundRunner`), S008 (`ArcanumSession`)
+- Definition:
+  - input: folder (absolute path), `done`
+  - result, given to `done`: nothing. The arcanum of this folder is open in the session.
+  - errors, given to `done`: `FolderMissing`, `NoArcanum`, `ArcanumDamaged`, `ArcanumNewer`, `NotReadable`
+  - guarantees: after an error, the session is as before. `done` is never called inside the call.
+  - if a different arcanum is open, the caller closes it first
+  - uses: `ArcanumStore` load, in a work of `BackgroundRunner`
+  - S061 adds the lock, the images, the last place and the list of last arcana
+- Tests:
+  - [ ] "Drowned Coast" is in `D:\Games\Drowned Coast`: after the call, this folder and this arcanum are open in the session
+  - [ ] each error of the store is given to `done`, and the session stays closed
+  - [ ] when `done` is called, the arcanum is already open
 
 ### S010 Adapter `JsonArcanumStore`, first part
 - Requirements: FR-26, FR-31, FR-33, QR-02, QR-03
@@ -428,20 +460,23 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
 ### S014 Window, first part: name and crystal
 - Requirements: CON-02, FR-31
 - Screens: UI-08
-- Depends on: S009 (`CreateArcanum`), S012 (`SkyItem`)
+- Depends on: S009 (`CreateArcanum`), S172 (`GetArcanum`), S173 (`OpenArcanum`), S012 (`SkyItem`)
 - Definition:
   - view model `StartModel`, first part: createArcanum(name, folder); properties: arcanum name, message of the last error, busy
   - a window of 1280 × 800 with `SkyItem`, one field for the name and the button "Create arcanum". The folder is the proposal of `CreateArcanum` in `Documents/Arcaneum`.
-  - after the creation, the name is below the crystal. The final screens replace this window.
+  - createArcanum calls `CreateArcanum`, and then `OpenArcanum` with the same folder. After that, the name is below the crystal. It comes from `GetArcanum`, because the app cleans the typed text.
+  - the final screens replace this window
 - Tests:
   - [ ] with a fake use case: Enter in the field calls it one time with the name and the folder
+  - [ ] "  Drowned   Coast " is typed: the name below the crystal is "Drowned Coast", as `GetArcanum` gives it
+  - [ ] after the creation, `OpenArcanum` gets the same folder. After an error of `CreateArcanum`, it is not called.
   - [ ] an error is shown as text, and the name stays in the field
 
 ### S015 Executable `arcaneum`, first part
 - Requirements: CON-01, CON-02, CON-04
 - Depends on: S014 (Window, first part: name and crystal), S010 (`JsonArcanumStore`), S011 (`WorkerRunner`)
 - Definition:
-  - creates the adapters, the session, the use case, the view model and the window, and connects them. No rules.
+  - creates the adapters, the session, the use cases, the view model and the window, and connects them. No rules.
   - WSL: if the file `/dev/dxg` is there and `GALLIUM_DRIVER` is not set, it sets this variable to `d3d12` before Qt starts
   - the end: closes the window, calls finish() of the runner, and then ends all objects in the opposite sequence of their creation
 - Tests:
@@ -1119,37 +1154,26 @@ The first five steps are the services that the use cases share. Then each step i
 - Tests:
   - [ ] "Bob is the killer" in "Manor" with two clues: missing 1, container "Manor" (FR-05, acceptance 4)
 
-### S061 Use case `OpenArcanum`
-- Requirements: FR-26, FR-33, QR-01, QR-03, UD-45
+### S061 Use case `OpenArcanum`: lock, images and last place
+- Requirements: FR-26, FR-31, FR-33, QR-01, QR-03, UD-45, R-10
 - Screens: UI-07, UI-05
-- Depends on: S058 (`ArcanumSession`), S049 (`ArcanumStore`), S053 (`ArcanumLock`), S050 (`ImageStore`), S052 (`UserSettings`), S007 (`BackgroundRunner`), S059 (`AutoSave`)
+- Depends on: S173 (`OpenArcanum`), S058 (`ArcanumSession`), S049 (`ArcanumStore`), S053 (`ArcanumLock`), S050 (`ImageStore`), S052 (`UserSettings`), S007 (`BackgroundRunner`), S059 (`AutoSave`)
 - Definition:
-  - input: folder, `done`
-  - result: name, last `Place` in this arcanum, or the arcanum itself as the place if the last one is not there any more, the list of unreadable sigils, and suddenStop: the time of the last write if the lock was left behind, else empty
-  - errors: `FolderMissing`, `NoArcanum`, `ArcanumDamaged`, `ArcanumNewer`, `NotReadable`, `HeldBy` with the computer and the system
+  - input stays
+  - new result: last `Place` in this arcanum, or the arcanum itself as the place if the last one is not there any more, and suddenStop: the time of the last write if the lock was left behind, else empty. The name and the sigils come from `GetArcanum`.
+  - new error: `HeldBy` with the computer and the system. The errors of S173 stay.
   - the sequence: take the lock, load, read the names of the images, open the session. All work with files is one work of `BackgroundRunner`.
-  - the arcanum becomes the first one in recentArcana
-  - guarantees: after an error, the session is as before, and the lock is released. A file in an older format is not written before the first change.
+  - the arcanum becomes the first one in recentArcana. A new entry has the arcanum itself as the last place.
+  - guarantees: after an error, the session is as before, the lock is released, and recentArcana has no new entry. A file in an older format is not written before the first change.
   - if a different arcanum is open, the caller closes it first
 - Tests:
-  - [ ] an arcanum with a damaged sigil opens, and the result names it (FR-33, acceptance 2)
+  - [ ] an arcanum with a damaged sigil opens: in the session, this sigil has its name and its reason, and the other one is complete (FR-33, acceptance 2)
   - [ ] the last place is a shard that is not there any more: the place is its sigil, if this one is there
   - [ ] `HeldBy` leaves the session closed
   - [ ] a lock that was left behind: suddenStop has the time of the last write
   - [ ] the folder is the first one in recentArcana, and only one time in the list
-
-### S062 Use case `CreateArcanum`: lock and last arcana
-- Requirements: FR-26, FR-31, R-10
-- Screens: UI-08
-- Depends on: S009 (`CreateArcanum`), S053 (`ArcanumLock`), S052 (`UserSettings`)
-- Definition:
-  - new: after the creation in the folder, it takes the lock, in the same work of `BackgroundRunner`
-  - new: the arcanum becomes the first one in recentArcana, with the arcanum as the last place
-  - if a different arcanum is open, the caller closes it first
-  - input, result, errors and guarantee stay
-- Tests:
-  - [ ] after a success, a second app gets `HeldBy` for this folder, and the arcanum is the first one in recentArcana
-  - [ ] after an error, there is no lock and no new entry
+  - [ ] after a success, a second app gets `HeldBy` for this folder
+  - [ ] after an error, there is no lock and no new entry in recentArcana
 
 ### S063 Use case `ListRecentArcana`
 - Requirements: FR-31, UI-05, UI-07
@@ -1539,18 +1563,18 @@ The first five steps are the services that the use cases share. Then each step i
   - [ ] add "Butler", undo, redo: "Butler" is there (FR-58)
   - [ ] undo of a shard in a new container that the undo removes: the place is outside this container
 
-### S092 Use case `ReadArcanum`
+### S092 Use case `GetArcanum`: sigils, seeds and clipboard
 - Requirements: FR-05, FR-31, FR-33
 - Screens: UI-04, UI-05, UI-06, UI-09, UI-16
-- Depends on: S058 (`ArcanumSession`), S060 (`MissingClues`)
+- Depends on: S172 (`GetArcanum`), S058 (`ArcanumSession`), S060 (`MissingClues`)
 - Definition:
-  - result: name; folder; sigils with ID, name, position, number of shards, missing clues or `UnreadableReason`; seeds with ID, name, colour, clue, revelation, isSet, the numbers of shards and threads and the titles of the shards; usedColours (a maximum of 12); clipboard (empty, shards, or a sigil)
-  - errors: none
+  - new in the result: sigils with ID, name, position, number of shards, missing clues or `UnreadableReason`; seeds with ID, name, colour, clue, revelation, isSet, the numbers of shards and threads and the titles of the shards; usedColours (a maximum of 12); clipboard (empty, shards, or a sigil)
+  - name, folder, errors and guarantee stay
 - Tests:
   - [ ] "Harbour" needs one more clue for "Docks"
   - [ ] a damaged sigil has its name and its reason, and no numbers
 
-### S093 Use case `ReadPlace`
+### S093 Use case `GetPlace`
 - Requirements: FR-04, FR-05, FR-07, FR-11, FR-12, FR-29, FR-56, FR-57
 - Screens: UI-01
 - Depends on: S058 (`ArcanumSession`), S034 (`threadsAt`), S033 (`checkClues`), S060 (`MissingClues`)
@@ -1569,7 +1593,7 @@ The first five steps are the services that the use cases share. Then each step i
   - [ ] "Docks" has 2 clues, 1 missing, and the titles of its clues
   - [ ] the limit for the time
 
-### S094 Use case `ReadShard`
+### S094 Use case `GetShard`
 - Requirements: FR-04, FR-12, FR-20
 - Screens: UI-01 (panel), UI-02
 - Depends on: S058 (`ArcanumSession`), S033 (`checkClues`)
@@ -1831,7 +1855,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S108 View model `Navigation`
 - Requirements: FR-05, FR-56, UD-45
 - Screens: UI-01, UI-05
-- Depends on: S026 (`Place`), S093 (`ReadPlace`), S097 (`RememberView`), S056 (`EventBus`)
+- Depends on: S026 (`Place`), S093 (`GetPlace`), S097 (`RememberView`), S056 (`EventBus`)
 - Definition:
   - properties: current place, path (ID and name for each step), selected shard after a step out
   - commands: enter(shard), goOut, goTo(place), goToShard(owner, shard): the space with this shard, and the shard is selected; back: the place before the last goTo or goToShard (Alt+Left)
@@ -1846,9 +1870,9 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S109 View model `PlaceModel`
 - Requirements: FR-04, FR-05, FR-11, FR-12, FR-29, FR-56, FR-57
 - Screens: UI-01
-- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S093 (`ReadPlace`), S056 (`EventBus`)
+- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S093 (`GetPlace`), S056 (`EventBus`)
 - Definition:
-  - lists for QML: shards, threads, gates, missing clues of the current place, from ReadPlace. After a change, only the entries that are different change, so that the focus and the running movements stay.
+  - lists for QML: shards, threads, gates, missing clues of the current place, from GetPlace. After a change, only the entries that are different change, so that the focus and the running movements stay.
   - receives `ArcanumChanged` (reads the place again if its owner is in the event or listChanged is on) and `ArcanumClosed` (all lists and the selection are empty). It subscribes after `Navigation`, so that the place is already the new one.
   - texts below the names: "Clue for Docks", "2 of 3 clues, 1 more needed", "3 clues, 2 found", and "in Harbour" for gates
   - selection: a list of shard IDs, or one thread, or nothing. Commands: select, add to the selection, selectAll, selectNext(direction), clear. selectNext goes to the nearest shard in this direction.
@@ -1862,7 +1886,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S110 View model `AddModel`
 - Requirements: FR-01, FR-03, FR-05, FR-14
 - Screens: UI-01, UI-04
-- Depends on: S109 (`PlaceModel`), S072 (`AddShard`), S073 (`UseSeed`), S066 (`CreateSigil`), S092 (`ReadArcanum`)
+- Depends on: S109 (`PlaceModel`), S072 (`AddShard`), S073 (`UseSeed`), S066 (`CreateSigil`), S092 (`GetArcanum`)
 - Definition:
   - state: nothing, or a pale crystal with: position, kind (shard, clue, seed, sigil), container, what it will be connected with, and the text for the empty field ("Name", "Name of person", "Name of the clue for Docks")
   - commands: addAt(position), addInside(shard), addLinked(shard), addClue(revelation), addFromSeed(seed, position), addAtFreePlace; accept(name), cancel
@@ -1913,9 +1937,9 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S114 View model `ShardModel`
 - Requirements: FR-04, FR-12, FR-20, FR-23, FR-24, FR-58, FR-59, QR-02
 - Screens: UI-01 (panel), UI-02, UI-11
-- Depends on: S107 (`StatusModel`), S094 (`ReadShard`), S075 (`WriteShardText`), S074 (`RenameShard`), S078 (`SetShardImage`), S056 (`EventBus`)
+- Depends on: S107 (`StatusModel`), S094 (`GetShard`), S075 (`WriteShardText`), S074 (`RenameShard`), S078 (`SetShardImage`), S056 (`EventBus`)
 - Definition:
-  - one object for the open shard, and one for the shard of the panel. Properties: all of ReadShard, the path of the image, image missing, "Write here" if the text is empty.
+  - one object for the open shard, and one for the shard of the panel. Properties: all of GetShard, the path of the image, image missing, "Write here" if the text is empty.
   - receives `ArcanumChanged` (reads the shard again if its owner is in the event; if the shard is not there any more, the object is empty) and `ArcanumClosed` (the object is empty)
   - writing: while the person writes, writeText is called at most every second and at the end, always with the same group. A new group starts when the cursor enters the text again.
   - the first letter calls dismiss of `StatusModel`. Thus the line does not offer "Undo" for an earlier change while the person writes.
@@ -1933,7 +1957,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S115 View model `ColourModel`
 - Requirements: FR-20, UD-69, UD-77
 - Screens: UI-09, UI-16
-- Depends on: S111 (`EditModel`), S018 (`Colour`), S092 (`ReadArcanum`)
+- Depends on: S111 (`EditModel`), S018 (`Colour`), S092 (`GetArcanum`)
 - Definition:
   - hue (0 to 359), strength (0 to 100 %), brightness (35 to 100 %), and red, green, blue, hex; a change of one changes the others
   - the hue stays when the strength is 0
@@ -1963,7 +1987,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S117 View model `ArcanumModel`
 - Requirements: FR-05, FR-31, FR-33
 - Screens: UI-05, UI-10
-- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S092 (`ReadArcanum`), S067 (`RenameSigil`), S068 (`DeleteSigil`), S070 (`MoveSigils`), S071 (`ArrangeSigils`), S056 (`EventBus`)
+- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S092 (`GetArcanum`), S067 (`RenameSigil`), S068 (`DeleteSigil`), S070 (`MoveSigils`), S071 (`ArrangeSigils`), S056 (`EventBus`)
 - Definition:
   - receives `ArcanumOpened` and `ArcanumChanged` (reads the arcanum again) and `ArcanumClosed` (the list is empty)
   - list of the sigils with name, position, the text for missing clues ("Docks needs 1 more clue", "2 revelations need clues"), and if it can be opened
@@ -1976,12 +2000,13 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S118 View model `StartModel`, all operations
 - Requirements: FR-26, FR-31, UD-45
 - Screens: UI-05, UI-07, UI-08, UI-10
-- Depends on: S014 (Window, first part: name and crystal), S061 (`OpenArcanum`), S063 (`ListRecentArcana`), S065 (`CloseArcanum`), S064 (`SaveInAnotherFolder`), S106 (`Sentences`)
+- Depends on: S014 (Window, first part: name and crystal), S009 (`CreateArcanum`), S061 (`OpenArcanum`), S063 (`ListRecentArcana`), S065 (`CloseArcanum`), S064 (`SaveInAnotherFolder`), S106 (`Sentences`)
 - Definition:
   - start: opens the first one of recentArcana at its last place. If there is none, or an error, the state is "start screen" with the message.
   - commands: open(folder), openRecent, create(name, folder), openExisting, showFolder, quit
   - quit: CloseArcanum. With `WouldLoseChanges`, it gives the question of UI-10, and "Close and lose them" calls it again with loseUnsaved.
   - open and create close the open arcanum first, with the same question
+  - create calls `CreateArcanum`, and then `OpenArcanum` with the same folder. If only the opening fails, the new arcanum stays on the disk, and the message is the one of `OpenArcanum`.
   - with suddenStop: "Arcaneum stopped suddenly. Everything until 21:40 is here.", in local time
 - Tests:
   - [ ] the last arcanum is not there: "The arcanum 'Drowned Coast' is not in D:\Games\Drowned Coast."
@@ -1990,7 +2015,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S119 View model `SeedsModel`
 - Requirements: FR-13, FR-21, FR-32
 - Screens: UI-04, UI-06, UI-15
-- Depends on: S107 (`StatusModel`), S092 (`ReadArcanum`), S088 (`AddSeed`), S089 (`RenameSeed`), S090 (`DeleteSeed`), S087 (`SaveAsSeed`), S114 (`ShardModel`), S108 (`Navigation`), S056 (`EventBus`)
+- Depends on: S107 (`StatusModel`), S092 (`GetArcanum`), S088 (`AddSeed`), S089 (`RenameSeed`), S090 (`DeleteSeed`), S087 (`SaveAsSeed`), S114 (`ShardModel`), S108 (`Navigation`), S056 (`EventBus`)
 - Definition:
   - receives `ArcanumOpened`, `ArcanumChanged` (reads the seeds again if a seed is in the event or listChanged is on) and `ArcanumClosed` (the list is empty)
   - list of the seeds; the selected one with name, colour, clue, revelation, text and image. For a seed that is not a set, these are the values of its shard, and changes use the same use cases as for a shard.
@@ -2637,13 +2662,13 @@ Each requirement with priority 1, and the steps that name it:
 | FR-21 Start text in a seed | S017, S037, S038, S073, S119, S162 |
 | FR-23 Automatic save | S007, S011, S048, S049, S055, S056, S058, S059, S064, S065, S075, S099, S107, S114, S120, S122, S156, S164 |
 | FR-24 Undo | S026, S031, S054, S056, S057, S058, S068, S075, S081, S091, S106, S107, S114, S122, S164 |
-| FR-26 Copy to a different computer | S004, S006, S010, S020, S049, S050, S061, S062, S078, S100, S101, S118, S161, S169 |
+| FR-26 Copy to a different computer | S004, S006, S010, S020, S049, S050, S061, S078, S100, S101, S118, S161, S169, S173 |
 | FR-27 Search | S051, S095, S102, S116, S145, S159 |
 | FR-28 Few thread crossings | S025, S041, S043, S044, S045, S046, S084, S132 |
 | FR-29 Follow a thread | S093, S109, S132, S134, S137, S139, S145 |
-| FR-31 Create and delete arcana and sigils | S003, S004, S005, S006, S008, S009, S010, S014, S039, S040, S047, S049, S062, S063, S066, S067, S068, S092, S100, S117, S118, S160, S161, S163 |
+| FR-31 Create and delete arcana and sigils | S003, S004, S005, S006, S008, S009, S010, S014, S039, S040, S047, S049, S061, S063, S066, S067, S068, S092, S100, S117, S118, S160, S161, S163, S172, S173 |
 | FR-32 Change and delete a seed | S026, S037, S040, S088, S089, S090, S119, S162 |
-| FR-33 Data that the app cannot read | S006, S010, S027, S039, S040, S049, S061, S092, S100, S105, S106, S117, S128, S142, S160 |
+| FR-33 Data that the app cannot read | S006, S010, S027, S039, S040, S049, S061, S092, S100, S105, S106, S117, S128, S142, S160, S173 |
 | FR-34 Move a shard | S019, S024, S029, S030, S070, S079, S111, S150 |
 | FR-35 Remove a thread | S032, S083, S112, S149, S152 |
 | FR-56 Move between shards with contents | S026, S028, S034, S093, S108, S109, S124, S125, S126, S128, S134, S136, S138, S146 |

@@ -26,7 +26,7 @@ Option C.
 
 **The bus**
 
-- `EventBus` is a class of the application, in `services/`. It is not a port: nothing outside implements it, and the tests use the real one.
+- `EventBus` is a class of the application, in `events/`. It is not a port: nothing outside implements it, and the tests use the real one.
 - One event can have any number of receivers. Each one gets it, in the sequence of the subscriptions.
 - `publish` calls the receivers directly and returns after the last one. The sender has its new state before it publishes.
 - The list of events is fixed. The compiler thus refuses an unknown event.
