@@ -12,6 +12,7 @@
 2. **The arcanum is one immutable value.** Each change makes a new value that shares everything else with the old one. Undo, automatic save, and later the stages and the comparison of two stages all use this ([ADR 0002](adr/0002-immutable-arcanum.md)).
 3. **One JSON file for each sigil,** thus one damaged file never closes the full arcanum ([ADR 0003](adr/0003-arcanum-folder-of-json-files.md)).
 4. **The renderer of the sky knows only numbers.** It does not know what a shard is ([ADR 0006](adr/0006-sky-renderer.md)).
+5. **One event bus tells everyone about a change.** The sender does not know its receivers, and one event can have many of them ([ADR 0009](adr/0009-event-bus.md)).
 
 ## 2. What shaped the structure
 
@@ -69,7 +70,9 @@ Arcaneum does not use the network (QR-04).
 - Each container and each end of a thread is there (FR-34, AS-11).
 - A thread has two different ends, and the same thread is there only one time (FR-04).
 
-There are no domain events. The observers get one message after each change, and it comes from the application (`ArcanumObserver`). A second mechanism would have no user.
+**Events:** release 1 has no domain events. After each change, the application publishes `ArcanumChanged` on the `EventBus`. It has the `StepInfo`, which says what happened, thus a domain event would have no receiver.
+
+If a later release needs a domain event, the domain operation returns it together with the new value, and the use case publishes it on the same bus after the session has the new state. An aggregate does not collect events, because the history keeps the old arcanum values ([ADR 0009](adr/0009-event-bus.md)).
 
 ## 5. Components
 
@@ -87,6 +90,7 @@ flowchart TB
   subgraph app["application"]
     UC["use_cases"]
     SES["services<br>ArcanumSession, History, AutoSave"]
+    BUS["services<br>EventBus"]
     PORT["ports"]
   end
   DOM["domain<br>Arcanum, Snapshot, Shard, rules"]
@@ -101,6 +105,8 @@ flowchart TB
   VM --> SKY
   REN --> SKY
   UC --> SES --> PORT
+  SES -->|publishes| BUS
+  VM -->|subscribes| BUS
   UC --> DOM
   SES --> DOM
   SKY --> DOM
@@ -130,6 +136,7 @@ flowchart TB
 | `ArcanumSession` | The only object that changes: which arcanum value is the current one, the history, the clipboard | [S008](plan.md#s008-service-arcanumsession-first-part), [S058](plan.md#s058-arcanumsession-changes-and-clipboard) |
 | `History`, `StepInfo` | Undo and redo; what a change was | [S057](plan.md#s057-service-history), [S054](plan.md#s054-value-stepinfo) |
 | `AutoSave`, `SaveState` | Writes what is different from the disk, and tries again after a failure | [S059](plan.md#s059-service-autosave), [S055](plan.md#s055-value-savestate) |
+| `EventBus`, `Subscription` | Brings each event to all its receivers: `ArcanumOpened`, `ArcanumClosed`, `ArcanumChanged`, `SaveStateChanged` | [S056](plan.md#s056-service-eventbus) |
 | `MissingClues` | The warnings of a full sigil | [S060](plan.md#s060-rule-for-views-missingclues) |
 | **Ports** | | |
 | `ArcanumStore` | Reads and writes arcana | [S006](plan.md#s006-port-arcanumstore-first-part), [S049](plan.md#s049-port-arcanumstore-sigils-and-seeds) |
@@ -138,7 +145,6 @@ flowchart TB
 | `UserSettings` | Settings of this user | [S052](plan.md#s052-port-usersettings) |
 | `BackgroundRunner` | Work on a different thread | [S007](plan.md#s007-port-backgroundrunner) |
 | `Clock`, `IdSource`, `TextMatcher` | Time; new IDs; search without a difference between capital and small letters | [S048](plan.md#s048-port-clock), [S047](plan.md#s047-port-idsource), [S051](plan.md#s051-port-textmatcher) |
-| `ArcanumObserver` | Tells the entry points about changes | [S056](plan.md#s056-port-arcanumobserver) |
 | **Use cases** | | |
 | `CreateArcanum`, `OpenArcanum`, `CloseArcanum`, `ListRecentArcana`, `SaveInAnotherFolder` | Arcana (UC-06) | [S009](plan.md#s009-use-case-createarcanum), [S062](plan.md#s062-use-case-createarcanum-lock-and-last-arcana), [S061](plan.md#s061-use-case-openarcanum), [S065](plan.md#s065-use-case-closearcanum), [S063](plan.md#s063-use-case-listrecentarcana), [S064](plan.md#s064-use-case-saveinanotherfolder) |
 | `CreateSigil`, `RenameSigil`, `DeleteSigil`, `CopySigil`, `MoveSigils`, `ArrangeSigils` | Sigils (UC-06) | [S066](plan.md#s066-use-case-createsigil), [S067](plan.md#s067-use-case-renamesigil), [S068](plan.md#s068-use-case-deletesigil), [S069](plan.md#s069-use-case-copysigil), [S070](plan.md#s070-use-case-movesigils), [S071](plan.md#s071-use-case-arrangesigils) |
@@ -210,6 +216,7 @@ tests/           one test program for each target, and the example arcana of eac
 Rules that the build cannot see, and that a review checks:
 
 - An entry point uses the interface of a use case, never its interactor and never `ArcanumSession`. Only the executable knows the interactors.
+- An entry point receives events from the `EventBus`, but it never publishes one. A receiver does not change the arcanum.
 - A view model contains no rule. What is permitted, counted or stored comes from a use case.
 - `sky` and `renderer` contain no texts. Names and sentences are the work of `view_models` and `window`.
 
@@ -230,14 +237,17 @@ sequenceDiagram
   participant E as EditModel
   participant U as MarkShards
   participant S as ArcanumSession
+  participant B as EventBus
   participant P as PlaceModel
   GM->>W: F
   W->>E: toggle(found)
   E->>U: owner, "Bloody letter", found, on
   U->>S: change(StepInfo, new arcanum)
   S->>S: new step in the history
-  S-->>P: changed(owner, step)
+  S->>B: publish ArcanumChanged(owner, step)
+  B->>P: ArcanumChanged(owner, step)
   P->>P: ReadPlace, only different entries change
+  Note over B: All other receivers get the same event,<br>for example AutoSave and StatusModel.
   U-->>E: Docks: 3 clues, 1 found
   E-->>W: "Docks: 1 of 3 clues found"
   Note over W: The mark is visible at once.<br>The light runs to the orbit after it.
@@ -259,13 +269,13 @@ sequenceDiagram
   J->>J: temporary file: no space left
   J-->>R: DiskFull. The old file is unchanged.
   R-->>A: done(DiskFull), on the application thread
-  A-->>M: NotSaved since 21:40, DiskFull
+  A-->>M: SaveStateChanged through the EventBus:<br>NotSaved since 21:40, DiskFull
   Note over M: The message stays. The game master can continue.
   loop every 5 seconds, or "Try now"
     A->>R: run(write "Harbour")
   end
   R-->>A: done(saved)
-  A-->>M: Saved
+  A-->>M: SaveStateChanged through the EventBus: Saved
 ```
 
 If the game master closes the app before that, `CloseArcanum` gives `WouldLoseChanges`, and the window asks (UI-10).
@@ -303,6 +313,8 @@ The developer writes the C++ rule for this as an ADR before the first feature.
 ### Threads
 
 See [ADR 0005](adr/0005-one-application-thread.md). One thread owns everything that changes. The file thread, the route thread and the render thread get immutable values or copies. The domain and the application contain no locks.
+
+Events stay on the application thread. The `EventBus` calls the receivers directly and has no queue ([ADR 0009](adr/0009-event-bus.md)).
 
 ### Data
 

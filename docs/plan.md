@@ -1819,11 +1819,13 @@ The entry point of release 1 is the window. Its view models translate between QM
   - it does not pass events on. Each view model subscribes to what it needs.
   - properties: line (text), action (none, "Undo", "Redo", "Mark as clue", and others of ui-design.md), notSaved (text with the local time, or empty), canUndo, canRedo
   - commands: undo, redo, doAction, dismiss, tryNow, saveInAnotherFolder(folder)
+  - beforeUndo(function): another view model gives a function that runs at each undo and redo, before `UndoRedo` is called. The function can change the arcanum. If it fails, nothing is undone or redone. There can be any number of functions.
   - after undo and redo, it gives the place of the change, so that the window goes there first
   - the line disappears with the next action of the person. notSaved stays until the state is `Saved`.
 - Tests:
   - [ ] after a deletion, the line has the sentence and "Undo"; after undo, it has "Undone: …" and "Redo"
   - [ ] `NotSaved` stays when the line disappears, and goes away with `Saved`
+  - [ ] undo and redo run the given functions first; if one fails, `UndoRedo` is not called
 
 ### S108 View model `Navigation`
 - Requirements: FR-05, FR-56, UD-45
@@ -1908,18 +1910,23 @@ The entry point of release 1 is the window. Its view models translate between QM
   - [ ] a sigil is copied with its ID and the position of the click
 
 ### S114 View model `ShardModel`
-- Requirements: FR-04, FR-12, FR-20, FR-23, FR-59, QR-02
+- Requirements: FR-04, FR-12, FR-20, FR-23, FR-24, FR-58, FR-59, QR-02
 - Screens: UI-01 (panel), UI-02, UI-11
 - Depends on: S107 (`StatusModel`), S094 (`ReadShard`), S075 (`WriteShardText`), S074 (`RenameShard`), S078 (`SetShardImage`), S056 (`EventBus`)
 - Definition:
   - one object for the open shard, and one for the shard of the panel. Properties: all of ReadShard, the path of the image, image missing, "Write here" if the text is empty.
   - receives `ArcanumChanged` (reads the shard again if its owner is in the event; if the shard is not there any more, the object is empty) and `ArcanumClosed` (the object is empty)
   - writing: while the person writes, writeText is called at most every second and at the end, always with the same group. A new group starts when the cursor enters the text again.
-  - a change from outside, such as undo, replaces the text. If the person writes at that time, their group ends first.
+  - the first letter calls dismiss of `StatusModel`. Thus the line does not offer "Undo" for an earlier change while the person writes.
+  - before undo and redo (beforeUndo of `StatusModel`), it gives the letters that are not written yet to writeText, with the same group, and ends the group. Undo then cancels what was written since the cursor entered the text, and not an earlier change. If writeText gives an error, the function fails: the letters stay, and the error is shown.
+  - a change from outside, such as undo, replaces the text. If the person writes at that time, their group ends, and the next letter starts a new one.
   - commands: rename, writeText, setImage(path or clipboard), removeImage, next and previous shard
 - Tests:
   - [ ] ten letters in one second call WriteShardText at most two times, with one group
   - [ ] letters that were typed are given to the use case within 1 second without a further action (QR-02)
+  - [ ] letters that are not written yet, then undo: they are written first, undo gives the text from before the writing, and an earlier change of a different shard stays
+  - [ ] letters that are not written yet, then redo: they are written and stay, and the result is `NothingToRedo`
+  - [ ] letters that are not written yet, `TextTooLong`, then undo: the letters stay, and nothing is undone
 
 ### S115 View model `ColourModel`
 - Requirements: FR-20, UD-69, UD-77
@@ -2627,7 +2634,7 @@ Each requirement with priority 1, and the steps that name it:
 | FR-20 Contents of a shard | S003, S017, S018, S020, S024, S029, S050, S074, S075, S076, S078, S094, S101, S114, S115, S127, S129, S137, S147, S149, S155, S156, S157, S158 |
 | FR-21 Start text in a seed | S017, S037, S038, S073, S119, S162 |
 | FR-23 Automatic save | S007, S011, S048, S049, S055, S056, S058, S059, S064, S065, S075, S099, S107, S114, S120, S122, S156, S164 |
-| FR-24 Undo | S026, S031, S054, S056, S057, S058, S068, S075, S081, S091, S106, S107, S122, S164 |
+| FR-24 Undo | S026, S031, S054, S056, S057, S058, S068, S075, S081, S091, S106, S107, S114, S122, S164 |
 | FR-26 Copy to a different computer | S004, S006, S010, S020, S049, S050, S061, S062, S078, S100, S101, S118, S161, S169 |
 | FR-27 Search | S051, S095, S102, S116, S145, S159 |
 | FR-28 Few thread crossings | S025, S041, S043, S044, S045, S046, S084, S132 |
@@ -2639,7 +2646,7 @@ Each requirement with priority 1, and the steps that name it:
 | FR-35 Remove a thread | S032, S083, S112, S149, S152 |
 | FR-56 Move between shards with contents | S026, S028, S034, S093, S108, S109, S124, S125, S126, S128, S134, S136, S138, S146 |
 | FR-57 Threads that leave an area | S034, S093, S109, S131, S147, S155 |
-| FR-58 Redo | S054, S056, S057, S058, S091, S106, S107, S164 |
+| FR-58 Redo | S054, S056, S057, S058, S091, S106, S107, S114, S164 |
 | FR-59 See an image in the full window | S050, S114, S157 |
 | FR-80 Cut, copy and paste shards | S035, S036, S040, S042, S058, S085, S086, S113, S149 |
 | FR-81 Copy a sigil | S036, S069, S113, S160 |
