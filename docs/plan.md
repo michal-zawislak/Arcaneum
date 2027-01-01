@@ -30,7 +30,7 @@
 - [x] S005 Aggregate `Arcanum`, first part
 - [x] S006 Port `ArcanumStore`, first part
 - [x] S007 Port `BackgroundRunner`
-- [ ] S008 Service `ArcanumSession`, first part
+- [x] S008 Service `ArcanumSession`, first part
 - [ ] S009 Use case `CreateArcanum`
 - [ ] S010 Adapter `JsonArcanumStore`, first part
 - [ ] S011 Adapter `WorkerRunner`
@@ -87,10 +87,10 @@
 - [ ] S053 Port `ArcanumLock`
 - [ ] S054 Value `StepInfo`
 - [ ] S055 Value `SaveState`
-- [ ] S056 Port `ArcanumObserver`
 
 **Phase 5: Use cases**
 
+- [ ] S056 Service `EventBus`
 - [ ] S057 Service `History`
 - [ ] S058 `ArcanumSession`: changes and clipboard
 - [ ] S059 Service `AutoSave`
@@ -348,8 +348,8 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - used only on the application thread
   - S058 adds changes, the history and the save state
 - Tests:
-  - [ ] a new session is not open
-  - [ ] after open, it gives the folder and the arcanum; after close, it is not open
+  - [x] a new session is not open
+  - [x] after open, it gives the folder and the arcanum; after close, it is not open
 
 ### S009 Use case `CreateArcanum`
 - Requirements: FR-31
@@ -1023,22 +1023,34 @@ Each port has a fake that works in memory. The contract tests run for the fake h
 - Tests:
   - [ ] two `NotSaved` with a different problem are not equal
 
-### S056 Port `ArcanumObserver`
-- Requirements: FR-05, FR-23, FR-24. Later: FR-65
-- Depends on: S054 (`StepInfo`), S055 (`SaveState`), S026 (`Owner`)
-- Definition:
-  - tells others that something changed. The window implements it, and later also the entry point of the AI agent.
-  - opened(), closed()
-  - changed(event): owners whose contents changed; listChanged: true if names, positions, seeds or the number of sigils changed; info (`StepInfo`); cause: `Edit`, `Undo` or `Redo`
-  - saveStateChanged(state): the new `SaveState`
-  - guarantees: called on the application thread, after the session has the new state. An observer does not change the arcanum in the call.
-  - fake `RecordingObserver`: keeps all calls in sequence
-- Tests:
-  - [ ] the fake keeps the calls in sequence
-
 ## Phase 5: Use cases
 
-The first four steps are the services that the use cases share. Then each step is the interface of a use case and its interactor, tested with the fakes of its ports.
+The first five steps are the services that the use cases share. Then each step is the interface of a use case and its interactor, tested with the fakes of its ports.
+
+### S056 Service `EventBus`
+- Requirements: FR-05, FR-23, FR-24, FR-58. Later: FR-65
+- Depends on: S054 (`StepInfo`), S055 (`SaveState`), S026 (`Owner`)
+- Definition:
+  - brings each event from its sender to all its receivers (ADR 0009). The sender does not know the receivers.
+  - the events, a fixed list:
+    - `ArcanumOpened`: no fields
+    - `ArcanumClosed`: no fields
+    - `ArcanumChanged`: owners whose contents changed; listChanged: true if names, positions, seeds or the number of sigils changed; info (`StepInfo`; empty if the change is not in the history); cause: `Edit`, `Undo` or `Redo`
+    - `SaveStateChanged`: the new `SaveState`
+  - subscribe(kind of event, receiver): gives a `Subscription`. One event can have any number of receivers, and one object can subscribe to any number of kinds.
+  - `Subscription`: can be moved, but not copied. When it is destroyed, its receiver gets no more events.
+  - publish(event): calls all receivers of this kind, in the sequence of their subscriptions, and returns after the last one. Without a receiver, nothing occurs.
+  - guarantees: each receiver gets each event exactly one time. The bus keeps no event: who subscribes later does not get the earlier ones.
+  - used only on the application thread. The sender has its new state before it publishes.
+  - bugs of the caller that the bus finds, and that end the program: to publish, to subscribe or to end a subscription while an event is on its way to the receivers
+  - a receiver does not change the arcanum. A change would publish, thus the bus finds this too.
+  - not a port, and no fake: all tests use the real bus. Helper for tests `RecordingReceiver`: subscribes to all events and keeps them in sequence.
+- Tests:
+  - [ ] one event with three receivers: each one gets it one time, in the sequence of the subscriptions
+  - [ ] a receiver of `SaveStateChanged` does not get `ArcanumChanged`
+  - [ ] after the end of one of two subscriptions, only the other receiver gets the next event
+  - [ ] an event without a receiver does nothing, and a later receiver does not get it
+  - [ ] to publish in a receiver ends the program with a message
 
 ### S057 Service `History`
 - Requirements: FR-10, FR-24, FR-58
@@ -1059,25 +1071,26 @@ The first four steps are the services that the use cases share. Then each step i
 
 ### S058 `ArcanumSession`: changes and clipboard
 - Requirements: FR-23, FR-24, FR-58, FR-80
-- Depends on: S008 (`ArcanumSession`), S057 (`History`), S056 (`ArcanumObserver`)
+- Depends on: S008 (`ArcanumSession`), S057 (`History`), S056 (`EventBus`)
 - Definition:
   - new fields: history, clipboard, images (the names of all images in the folder), changeCount (how many times the current arcanum changed since opening)
-  - open(folder, arcanum, images): starts with an empty history and an empty clipboard, and calls opened()
-  - change(info, group or nothing, new arcanum): makes it the current one, adds a step to the history, counts, and calls changed() with the cause `Edit`. If the new arcanum is identical to the current one, nothing occurs and the result is "unchanged".
-  - undo(), redo(): makes before or after of the step the current arcanum, counts, and calls changed() with the info of the step. Result: the info, or nothing if there is no step.
-  - replaceWithoutHistory(new arcanum, forgotten sigil): for the deletion of a sigil. Calls forget of the history.
+  - open(folder, arcanum, images): starts with an empty history and an empty clipboard, and publishes `ArcanumOpened`
+  - change(info, group or nothing, new arcanum): makes it the current one, adds a step to the history, counts, and publishes `ArcanumChanged` with the cause `Edit`. If the new arcanum is identical to the current one, nothing occurs and the result is "unchanged".
+  - undo(), redo(): makes before or after of the step the current arcanum, counts, and publishes `ArcanumChanged` with the info of the step and the cause `Undo` or `Redo`. Result: the info, or nothing if there is no step.
+  - replaceWithoutHistory(new arcanum, forgotten sigil): for the deletion of a sigil. Calls forget of the history, counts, and publishes `ArcanumChanged` with the cause `Edit` and without info.
   - clipboard: empty, or `Copied` (a part as `Snapshot`), or `Cut` (owner and shard IDs), or `CopiedSigil` (ID)
-  - the owners in changed() are those whose contents are not identical before and after
-  - close(): empties all fields and calls closed()
+  - the owners in `ArcanumChanged` are those whose contents are not identical before and after
+  - close(): empties all fields and publishes `ArcanumClosed`
 - Tests:
-  - [ ] a change is current, is in the history, and the observer gets it one time with the correct owner
-  - [ ] an unchanged arcanum gives no step and no call
-  - [ ] undo and redo call the observer with the cause and the place of the step
+  - [ ] a change is current, is in the history, and is published one time with the correct owner
+  - [ ] an unchanged arcanum gives no step and no event
+  - [ ] undo and redo publish the cause and the place of the step
+  - [ ] a receiver that reads the session gets the new arcanum
   - [ ] after open, undo gives nothing (FR-24, acceptance 4)
 
 ### S059 Service `AutoSave`
 - Requirements: FR-23, QR-02, "Something went wrong" in section 5 of ui-design.md
-- Depends on: S058 (`ArcanumSession`), S049 (`ArcanumStore`), S007 (`BackgroundRunner`), S048 (`Clock`), S055 (`SaveState`)
+- Depends on: S058 (`ArcanumSession`), S049 (`ArcanumStore`), S007 (`BackgroundRunner`), S048 (`Clock`), S055 (`SaveState`), S056 (`EventBus`)
 - Definition:
   - writes the current arcanum without a command. It knows the arcanum that is on the disk: after ArcanumSession open, this is the opened one, and after each complete write, the written one.
   - tick(): the entry point calls it every 500 ms. If the current arcanum is not identical to the one on the disk, no write is running, and the oldest unsaved change is 1.5 seconds old, it starts a write.
@@ -1085,11 +1098,13 @@ The first four steps are the services that the use cases share. Then each step i
   - after a failure: the state is `NotSaved`, and what was not written stays unsaved. The next try is 5 seconds later, or at once with tryNow().
   - unsavedChanges: the number of changes since the last complete write
   - saveAll(done): writes at once what is missing, and gives `Saved` or the problem
-  - state: `SaveState`; each new state goes to the observer
+  - receives `ArcanumOpened` (the opened arcanum is the one on the disk, and the state is `Saved`), `ArcanumChanged` (notes the time, if everything was on the disk before) and `ArcanumClosed` (forgets everything)
+  - state: `SaveState`; each new state is published as `SaveStateChanged`. A receiver does not publish, thus a state that is new because of an event is published by the next tick.
   - guarantee: a change is on the disk at most 5 seconds after it occurred, if one write takes less than 2 seconds
 - Tests:
   - [ ] a change is written at the first tick after 1.5 seconds, and only its sigil is written
   - [ ] ten changes in 1 second make one write
+  - [ ] the first tick after a change publishes `Waiting`, one time
   - [ ] a change during a write is written by the next one
   - [ ] `DiskFull`: the state has the time of the oldest change, and a new try occurs after 5 seconds. After a success, the state is `Saved`.
   - [ ] undo after a write is also written
@@ -1205,7 +1220,7 @@ The first four steps are the services that the use cases share. Then each step i
   - input: ID. The question before it is the work of the window.
   - errors: `OwnerUnknown`, `SigilUnreadable`
   - uses replaceWithoutHistory: undo does not bring it back. If the clipboard is a cut from it, the clipboard is empty after that.
-  - event: listChanged is on
+  - `ArcanumChanged`: listChanged is on, and info is empty
 - Tests:
   - [ ] after the deletion and undo, the sigil is not there (FR-24, acceptance 2)
   - [ ] undo cancels the last change of a different sigil
@@ -1798,9 +1813,10 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S107 View model `StatusModel`
 - Requirements: FR-23, FR-24, FR-58
 - Screens: "Bottom middle" of all screens
-- Depends on: S106 (`Sentences`), S091 (`UndoRedo`), S059 (`AutoSave`), S056 (`ArcanumObserver`)
+- Depends on: S106 (`Sentences`), S091 (`UndoRedo`), S059 (`AutoSave`), S056 (`EventBus`)
 - Definition:
-  - implements `ArcanumObserver` for all view models and passes its calls on to them
+  - receives `ArcanumChanged` (makes the line from the info and the cause, and reads canUndo and canRedo again; without info, there is no line), `SaveStateChanged` (notSaved), and `ArcanumOpened` and `ArcanumClosed` (line and notSaved are empty)
+  - it does not pass events on. Each view model subscribes to what it needs.
   - properties: line (text), action (none, "Undo", "Redo", "Mark as clue", and others of ui-design.md), notSaved (text with the local time, or empty), canUndo, canRedo
   - commands: undo, redo, doAction, dismiss, tryNow, saveInAnotherFolder(folder)
   - after undo and redo, it gives the place of the change, so that the window goes there first
@@ -1812,12 +1828,12 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S108 View model `Navigation`
 - Requirements: FR-05, FR-56, UD-45
 - Screens: UI-01, UI-05
-- Depends on: S026 (`Place`), S093 (`ReadPlace`), S097 (`RememberView`)
+- Depends on: S026 (`Place`), S093 (`ReadPlace`), S097 (`RememberView`), S056 (`EventBus`)
 - Definition:
   - properties: current place, path (ID and name for each step), selected shard after a step out
   - commands: enter(shard), goOut, goTo(place), goToShard(owner, shard): the space with this shard, and the shard is selected; back: the place before the last goTo or goToShard (Alt+Left)
   - after goOut, the shard or sigil that was left is selected
-  - if the current place is not there any more after a change, it goes to the next one outside
+  - receives `ArcanumChanged`: if the current place is not there any more, it goes to the next one outside. Receives `ArcanumClosed`: there is no place and nothing to go back to.
   - each new place goes to RememberView. A place in a seed does not.
 - Tests:
   - [ ] enter "Manor", goOut: the place is "Harbour", and "Manor" is selected (FR-56)
@@ -1827,9 +1843,10 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S109 View model `PlaceModel`
 - Requirements: FR-04, FR-05, FR-11, FR-12, FR-29, FR-56, FR-57
 - Screens: UI-01
-- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S093 (`ReadPlace`)
+- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S093 (`ReadPlace`), S056 (`EventBus`)
 - Definition:
   - lists for QML: shards, threads, gates, missing clues of the current place, from ReadPlace. After a change, only the entries that are different change, so that the focus and the running movements stay.
+  - receives `ArcanumChanged` (reads the place again if its owner is in the event or listChanged is on) and `ArcanumClosed` (all lists and the selection are empty). It subscribes after `Navigation`, so that the place is already the new one.
   - texts below the names: "Clue for Docks", "2 of 3 clues, 1 more needed", "3 clues, 2 found", and "in Harbour" for gates
   - selection: a list of shard IDs, or one thread, or nothing. Commands: select, add to the selection, selectAll, selectNext(direction), clear. selectNext goes to the nearest shard in this direction.
   - one sentence for a screen reader for each shard, for example "Butler, found, clue for Docks, holds 3 shards"
@@ -1837,6 +1854,7 @@ The entry point of release 1 is the window. Its view models translate between QM
   - [ ] a new text of one shard changes one entry, and the selection stays
   - [ ] selectNext to the right from the left one of two shards selects the right one
   - [ ] a deleted shard is not in the selection any more
+  - [ ] undo removes the container that the person is in: the lists show the place outside
 
 ### S110 View model `AddModel`
 - Requirements: FR-01, FR-03, FR-05, FR-14
@@ -1892,9 +1910,10 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S114 View model `ShardModel`
 - Requirements: FR-04, FR-12, FR-20, FR-23, FR-59, QR-02
 - Screens: UI-01 (panel), UI-02, UI-11
-- Depends on: S107 (`StatusModel`), S094 (`ReadShard`), S075 (`WriteShardText`), S074 (`RenameShard`), S078 (`SetShardImage`)
+- Depends on: S107 (`StatusModel`), S094 (`ReadShard`), S075 (`WriteShardText`), S074 (`RenameShard`), S078 (`SetShardImage`), S056 (`EventBus`)
 - Definition:
   - one object for the open shard, and one for the shard of the panel. Properties: all of ReadShard, the path of the image, image missing, "Write here" if the text is empty.
+  - receives `ArcanumChanged` (reads the shard again if its owner is in the event; if the shard is not there any more, the object is empty) and `ArcanumClosed` (the object is empty)
   - writing: while the person writes, writeText is called at most every second and at the end, always with the same group. A new group starts when the cursor enters the text again.
   - a change from outside, such as undo, replaces the text. If the person writes at that time, their group ends first.
   - commands: rename, writeText, setImage(path or clipboard), removeImage, next and previous shard
@@ -1935,8 +1954,9 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S117 View model `ArcanumModel`
 - Requirements: FR-05, FR-31, FR-33
 - Screens: UI-05, UI-10
-- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S092 (`ReadArcanum`), S067 (`RenameSigil`), S068 (`DeleteSigil`), S070 (`MoveSigils`), S071 (`ArrangeSigils`)
+- Depends on: S108 (`Navigation`), S107 (`StatusModel`), S092 (`ReadArcanum`), S067 (`RenameSigil`), S068 (`DeleteSigil`), S070 (`MoveSigils`), S071 (`ArrangeSigils`), S056 (`EventBus`)
 - Definition:
+  - receives `ArcanumOpened` and `ArcanumChanged` (reads the arcanum again) and `ArcanumClosed` (the list is empty)
   - list of the sigils with name, position, the text for missing clues ("Docks needs 1 more clue", "2 revelations need clues"), and if it can be opened
   - commands: rename, askDelete (gives the question with the number of shards), deleteConfirmed, move, arrange, showReason, showFolder
   - deleteConfirmed without askDelete before it is a bug
@@ -1961,8 +1981,9 @@ The entry point of release 1 is the window. Its view models translate between QM
 ### S119 View model `SeedsModel`
 - Requirements: FR-13, FR-21, FR-32
 - Screens: UI-04, UI-06, UI-15
-- Depends on: S107 (`StatusModel`), S092 (`ReadArcanum`), S088 (`AddSeed`), S089 (`RenameSeed`), S090 (`DeleteSeed`), S087 (`SaveAsSeed`), S114 (`ShardModel`), S108 (`Navigation`)
+- Depends on: S107 (`StatusModel`), S092 (`ReadArcanum`), S088 (`AddSeed`), S089 (`RenameSeed`), S090 (`DeleteSeed`), S087 (`SaveAsSeed`), S114 (`ShardModel`), S108 (`Navigation`), S056 (`EventBus`)
 - Definition:
+  - receives `ArcanumOpened`, `ArcanumChanged` (reads the seeds again if a seed is in the event or listChanged is on) and `ArcanumClosed` (the list is empty)
   - list of the seeds; the selected one with name, colour, clue, revelation, text and image. For a seed that is not a set, these are the values of its shard, and changes use the same use cases as for a shard.
   - for a set: "It adds 3 shards and 2 threads: The attack, Leader, Hiding place."
   - commands: select, add, rename, remove, changeInSky (goes to the space of the seed), saveSelection(name, ifTaken)
@@ -1973,8 +1994,9 @@ The entry point of release 1 is the window. Its view models translate between QM
 
 ### S120 Entry point `Timers`
 - Requirements: FR-23, QR-02, R-10
-- Depends on: S059 (`AutoSave`), S053 (`ArcanumLock`), S097 (`RememberView`)
+- Depends on: S059 (`AutoSave`), S053 (`ArcanumLock`), S097 (`RememberView`), S056 (`EventBus`)
 - Definition:
+  - starts with `ArcanumOpened` and stops with `ArcanumClosed`
   - while an arcanum is open: AutoSave tick every 500 ms; renew of the lock every 10 seconds, as a work of `BackgroundRunner`; RememberView every 2 seconds
 - Tests:
   - [ ] with a timer that the test controls: 10 seconds give 20 ticks and one renew
@@ -1995,7 +2017,7 @@ The entry point of release 1 is the window. Its view models translate between QM
 - Requirements: CON-01, CON-04, FR-23, FR-24
 - Depends on: S015 (`arcaneum`), all steps of the phases 5 to 7
 - Definition:
-  - creates all adapters, services, use cases and view models, and connects them. No rules.
+  - creates all adapters, services, use cases and view models, and connects them. No rules. The `EventBus` comes before everything that subscribes to it.
   - the sequence at the end: window closed, CloseArcanum, timers off, finish() of the runner, all objects in the opposite sequence of their creation
   - an argument with a folder opens this arcanum
   - `--version` prints the version and ends
@@ -2617,7 +2639,7 @@ Each requirement with priority 1, and the steps that name it:
 | FR-35 Remove a thread | S032, S083, S112, S149, S152 |
 | FR-56 Move between shards with contents | S026, S028, S034, S093, S108, S109, S124, S125, S126, S128, S134, S136, S138, S146 |
 | FR-57 Threads that leave an area | S034, S093, S109, S131, S147, S155 |
-| FR-58 Redo | S054, S057, S058, S091, S106, S107, S164 |
+| FR-58 Redo | S054, S056, S057, S058, S091, S106, S107, S164 |
 | FR-59 See an image in the full window | S050, S114, S157 |
 | FR-80 Cut, copy and paste shards | S035, S036, S040, S042, S058, S085, S086, S113, S149 |
 | FR-81 Copy a sigil | S036, S069, S113, S160 |

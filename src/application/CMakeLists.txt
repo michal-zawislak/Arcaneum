@@ -8,6 +8,7 @@ target_sources(arcaneum_application
             application.cppm
             ports/arcanum_store.cppm
             ports/background_runner.cppm
+            services/arcanum_session.cppm
 )
 
 target_link_libraries(arcaneum_application PUBLIC arcaneum::domain)
