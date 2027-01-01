@@ -4,6 +4,7 @@
             "name": "mz-cmake-helpers",
             "host": true
         },
+        "glaze",
         {
             "name": "qtbase",
             "default-features": false,

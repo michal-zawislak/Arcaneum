@@ -34,7 +34,7 @@
 - [x] S009 Use case `CreateArcanum`
 - [x] S172 Use case `GetArcanum`, first part
 - [x] S173 Use case `OpenArcanum`, first part
-- [ ] S010 Adapter `JsonArcanumStore`, first part
+- [x] S010 Adapter `JsonArcanumStore`, first part
 - [ ] S011 Adapter `WorkerRunner`
 - [ ] S012 Renderer: `SkyItem` draws one crystal
 - [ ] S013 Measurement: 50 crystals
@@ -238,7 +238,7 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
 - Tests:
   - [ ] one test in each test program passes
   - [x] a file in `domain` that includes a Qt header does not build
-  - [ ] a file in `application` that uses a type of `adapters` does not build
+  - [x] a file in `application` that uses a type of `adapters` does not build
 - Done when:
   - [ ] a file of the target `window` uses a type of the target `domain`, and both build with the module system that the developer selected (architecture.md, section 6)
   - [x] the project is in a git repository, because the steps after this one are reviewed as commits
@@ -407,17 +407,17 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
 - Depends on: S006 (`ArcanumStore`)
 - Definition:
   - file `arcanum.json` in the folder: `{ "schemaVersion": 1, "name": "Drowned Coast", "sigils": [], "seeds": [] }`, UTF-8 without a byte order mark, with line ends LF and an indent of 2 spaces
-  - write: to a temporary file in the same folder, flush to the disk, then replace the old file in one step. On an error, the temporary file is removed.
+  - write: to a temporary file in the same folder, then replace the old file in one step. On an error, the temporary file is removed. Only with the standard library for now, thus the app does not wait until the data is on the disk ([ADR 0003](adr/0003-arcanum-folder-of-json-files.md), decision 4).
   - read: `schemaVersion` first. Higher than 1 gives `ArcanumNewer`. No number, unknown fields, a wrong type or a wrong value gives `ArcanumDamaged`.
-  - errors of the operating system: disk full gives `DiskFull`; no permission or a write-protected disk gives `NotWritable` or `NotReadable`; a missing folder gives `FolderMissing`; all others give `WriteFailed` or `NotReadable`
+  - errors of the operating system: disk full gives `DiskFull`; no permission or a write-protected disk gives `NotWritable` or `NotReadable`; a missing folder gives `FolderMissing`; all others give `WriteFailed` or `NotReadable`. For now, a file that cannot be written always gives `WriteFailed`, also on a full disk, because the standard library does not say why ([ADR 0003](adr/0003-arcanum-folder-of-json-files.md), consequences).
   - no Qt in this adapter
 - Tests:
-  - [ ] all contract tests of `ArcanumStore`
-  - [ ] the example file `arcanum-v1-name-only.json` in the repository opens
-  - [ ] `schemaVersion` 2 gives `ArcanumNewer`, and the file has the same bytes after that
-  - [ ] a file that is cut in the middle gives `ArcanumDamaged`
-  - [ ] a folder path with Polish letters and spaces works on both systems
-  - [ ] a failed write leaves the old file with the same bytes and no temporary file
+  - [x] all contract tests of `ArcanumStore`
+  - [x] the example file `arcanum-v1-name-only.json` in the repository opens
+  - [x] `schemaVersion` 2 gives `ArcanumNewer`, and the file has the same bytes after that
+  - [x] a file that is cut in the middle gives `ArcanumDamaged`
+  - [x] a folder path with Polish letters and spaces works on both systems
+  - [x] a failed write leaves the old file with the same bytes and no temporary file
 
 ### S011 Adapter `WorkerRunner`
 - Requirements: FR-23, QR-07
@@ -1702,7 +1702,7 @@ The first five steps are the services that the use cases share. Then each step i
   - a sigil is `Damaged` if its JSON is not correct, if a value breaks a rule of the domain, or if the ID in the file is not the one in the name. A number above 1 is `NewerVersion`. The other reasons are `FileMissing` and `NoPermission`.
   - if a value in `arcanum.json` breaks a rule, the result is `ArcanumDamaged`
   - reading goes through a list of conversions, one for each old format. It is empty now.
-  - each write as in S010: temporary file, flush, replace
+  - each write as in S010: temporary file, replace
   - files in the folder that the app does not know are ignored and never changed
 - Tests:
   - [ ] all contract tests of `ArcanumStore`

@@ -296,6 +296,8 @@ sequenceDiagram
   A-->>M: SaveStateChanged through the EventBus: Saved
 ```
 
+For now, `JsonArcanumStore` gives `WriteFailed` instead of `DiskFull` here ([S010](plan.md#s010-adapter-jsonarcanumstore-first-part)). The flow is the same, only the message does not name the reason.
+
 If the game master closes the app before that, `CloseArcanum` gives `WouldLoseChanges`, and the window asks (UI-10).
 
 ### A damaged sigil (FR-33)
@@ -426,7 +428,7 @@ What changes in the elements of release 1:
 | Requirement | How | Proof | Measured |
 |---|---|---|---|
 | QR-01 300 shards in 2 seconds | The arcanum is in the memory. Threads start as simple curves. Images are read when they are visible. | [S146](plan.md#s146-window-move-zoom-enter-and-leave), [S170](plan.md#s170-check-of-the-quality-requirements) | Prototype: 0.5 s |
-| QR-02 At most 5 seconds of lost work | A write starts at most 2 seconds after a change. Typed text goes to the arcanum every second. Each write is complete or did not occur. | [S059](plan.md#s059-service-autosave), [S123](plan.md#s123-check-of-a-sudden-stop) | – |
+| QR-02 At most 5 seconds of lost work | A write starts at most 2 seconds after a change. Typed text goes to the arcanum every second. Each write is complete or did not occur. Open: this is not certain yet if the computer itself stops ([ADR 0003](adr/0003-arcanum-folder-of-json-files.md), consequences). | [S059](plan.md#s059-service-autosave), [S123](plan.md#s123-check-of-a-sudden-stop) | – |
 | QR-03 Old files | `schemaVersion`, conversions, example files | [S100](plan.md#s100-adapter-jsonarcanumstore-sigils-and-seeds) | – |
 | QR-04 No network | No library for the network in the core. All resources are in the package. | [S166](plan.md#s166-check-of-the-full-window) | – |
 | QR-07 60 pictures per second, 30 at the game table | Only visible crystals, all of one kind in one pass, four quality levels | [S013](plan.md#s013-measurement-50-crystals), [S141](plan.md#s141-renderer-glow-and-final-picture), [S143](plan.md#s143-renderer-the-simple-picture), [S170](plan.md#s170-check-of-the-quality-requirements) | Prototype: 2 to 4 ms for one picture on the RTX 5070. The values of the app come with [S013](plan.md#s013-measurement-50-crystals). |

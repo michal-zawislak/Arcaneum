@@ -31,7 +31,7 @@ Drowned Coast/
 1. **Each JSON file has `schemaVersion`.** A higher number than the app knows gives "a later version saved this", and the app does not write this file.
 2. **Each change of the format gets a new number,** also a new optional field. Without this rule, an older app would remove the new field without a word.
 3. **The app converts old formats one step at a time,** from 1 to 2, from 2 to 3. The repository keeps example files of each released format, and the tests open all of them (QR-03).
-4. **Each write is complete or did not occur:** the app writes a temporary file next to the old one, waits until it is on the disk, and then replaces the old one in one step.
+4. **Each write is complete or did not occur:** the app writes a temporary file next to the old one, and then replaces the old one in one step. For now, it does this only with the C++ standard library and does not wait until the file is on the disk (client, 2027-01-01: simplicity is more important now).
 5. **The name of a sigil is only in `arcanum.json`.** Thus a damaged sigil still has its name (FL-10 of the UI design).
 6. **The sequence of a save** is: sigils, then `arcanum.json`, then the deletion of files that nothing needs. After a stop between two steps, `arcanum.json` never names a file that was not written.
 7. The app never deletes an image, because undo, an unreadable sigil or an earlier version can still need it.
@@ -43,5 +43,6 @@ Format 2 comes with the stages. It has a table of different shards, and each sta
 
 - One write for 300 shards is about 300 KB. It occurs on a different thread (ADR 0005).
 - `arcanum.json` has all seeds. If it is damaged, the arcanum does not open. The atomic write makes this improbable.
+- **Bad, and possibly changed later:** the standard library cannot wait for the disk. If only the app stops, each file is complete. If the computer stops suddenly, for example without power, the last written file can be empty or damaged, and the old one is already replaced. QR-02 is thus not fully met. It also does not say why a file cannot be written. The app does not guess, thus a full disk gives `WriteFailed` and not `DiskFull`, and the message does not name the reason. The correction of both is to write with the functions of the operating system, with a flush before the replacement (`fsync` on Linux, `FlushFileBuffers` on Windows). Only `files.cpp` of the target `adapters_storage` changes for this.
 - **Bad:** the folder `images/` grows, also with images that no shard uses any more.
 - **Bad:** the files are not protected against changes by hand. The app checks each file when it opens it, and shows a wrong one as damaged.

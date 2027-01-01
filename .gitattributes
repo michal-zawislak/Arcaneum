@@ -3,3 +3,6 @@
 
 # vcpkg compiles Qt again when one byte of the triplet changes
 cmake/triplets/*.cmake text eol=lf
+
+# The tests compare these files byte by byte with what the app writes
+tests/examples/**/*.json text eol=lf

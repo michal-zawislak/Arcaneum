@@ -24,6 +24,7 @@ endfunction()
 add_subdirectory(domain)
 add_subdirectory(application_ports)
 add_subdirectory(application)
+add_subdirectory(adapters_storage)
 
 cmake_path(GET PROJECT_BINARY_DIR FILENAME build_tree)
 mz_add_coverage_report_target(coverage
@@ -31,6 +32,7 @@ mz_add_coverage_report_target(coverage
         arcaneum_domain_tests
         arcaneum_application_ports_tests
         arcaneum_application_tests
+        arcaneum_adapters_storage_tests
     TEST_COMMAND
         "${CMAKE_CTEST_COMMAND}" -C Coverage --output-on-failure --parallel 8
     EXCLUDE
