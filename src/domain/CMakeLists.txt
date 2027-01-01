@@ -8,6 +8,7 @@ target_sources(arcaneum_domain
     PUBLIC
         FILE_SET CXX_MODULES
         FILES
+            arcanum.cppm
             domain.cppm
             folder_name.cppm
             title.cppm

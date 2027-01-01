@@ -27,7 +27,7 @@
 - [x] S003 Value `Title`
 - [x] S171 CI with GitHub Actions
 - [x] S004 Value `FolderName`
-- [ ] S005 Aggregate `Arcanum`, first part
+- [x] S005 Aggregate `Arcanum`, first part
 - [ ] S006 Port `ArcanumStore`, first part
 - [ ] S007 Port `BackgroundRunner`
 - [ ] S008 Service `ArcanumSession`, first part
@@ -304,7 +304,7 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - operations: name; equal if the names are equal
   - S040 adds sigils and seeds
 - Tests:
-  - [ ] an arcanum has the name that it was made with
+  - [x] an arcanum has the name that it was made with
 
 ### S006 Port `ArcanumStore`, first part
 - Requirements: FR-26, FR-31, FR-33, QR-02
