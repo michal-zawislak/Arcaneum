@@ -1,0 +1,231 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # GitHub deletes a cache that no run has used for 7 days, and Qt takes hours to compile.
+    - cron: "17 3 * * 1,4"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the format
+        run: git ls-files -z '*.cpp' '*.cppm' '*.hpp' | xargs -0 pipx run clang-format==23.1.3 --dry-run --Werror
+
+  # All presets of one system share the same packages, so Qt is compiled here and not in each check.
+  packages:
+    name: Packages (${{ matrix.preset }})
+    runs-on: &runner ${{ startsWith(matrix.preset, 'clang') && 'ubuntu-24.04' || 'windows-2025' }}
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [clang, msvc]
+    steps:
+      - *checkout
+
+      - name: Set up toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Make room for the build of Qt
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/local/lib/android
+          df -h /
+
+      - name: Install the packages
+        # Ends before the job does, so that the packages which are ready can be saved for the next run.
+        timeout-minutes: 320
+        run: |
+          touch "$RUNNER_TEMP/start"
+          cmake --preset ${{ matrix.preset }} \
+            -D "VCPKG_INSTALL_OPTIONS=--clean-buildtrees-after-build;--clean-packages-after-build"
+
+      - name: Remove packages that are not used any more
+        run: |
+          # The name of an archive is the hash of this file.
+          used=$(sha256sum build/vcpkg_installed*/x64-*/share/*/vcpkg_abi_info.txt | cut -c1-64)
+          find .vcpkg-cache -name '*.zip' | { grep -vF "$used" || true; } | xargs -r rm -v
+
+      - name: Look for new packages
+        id: new
+        if: always()
+        run: |
+          count=$(find .vcpkg-cache -name '*.zip' -newer "$RUNNER_TEMP/start" | wc -l)
+          echo "New packages: $count"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Save the compiled packages
+        if: always() && steps.new.outputs.count > 0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload the logs of vcpkg
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vcpkg-logs-${{ matrix.preset }}
+          path: |
+            build/${{ matrix.preset }}/vcpkg-manifest-install.log
+            ${{ env.VCPKG_ROOT }}/buildtrees/*/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  test:
+    name: Test (${{ matrix.preset }})
+    needs: packages
+    runs-on: *runner
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [clang-debug, clang-release, msvc-debug, msvc-release]
+    steps: &check
+      - *checkout
+
+      - name: Set up toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Run the check
+        run: cmake --workflow --preset ${{ matrix.preset }}
+
+  dynamic-analysis:
+    name: Dynamic analysis (${{ matrix.preset }})
+    needs: packages
+    runs-on: *runner
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [clang-asan, clang-tsan, msvc-asan]
+    steps: *check
+
+  static-analysis:
+    name: Static analysis (${{ matrix.preset }})
+    needs: packages
+    runs-on: *runner
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [clang-tidy, msvc-analyze]
+    steps: *check
+
+  coverage:
+    name: Coverage
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      percent: ${{ steps.summary.outputs.percent }}
+      tests: ${{ steps.summary.outputs.tests }}
+    steps:
+      - *checkout
+
+      - name: Set up toolchain
+        uses: ./.github/actions/setup-toolchain
+
+      - name: Measure the coverage
+        run: cmake --workflow --preset clang-coverage
+
+      - name: Summarize
+        id: summary
+        run: |
+          percent=$(awk -F: '/^LF:/ {lines += $2} /^LH:/ {covered += $2} END {print int(100 * covered / lines)}' \
+            build/clang/coverage/coverage.lcov)
+          tests=$(ctest --test-dir build/clang -C Coverage -N | sed -n 's/^Total Tests: //p')
+          echo "percent=$percent" >> "$GITHUB_OUTPUT"
+          echo "tests=$tests" >> "$GITHUB_OUTPUT"
+          echo "$tests tests cover **$percent %** of the lines." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: build/clang/coverage/html
+
+  publish:
+    name: Badges and coverage report
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    needs: [test, dynamic-analysis, static-analysis, coverage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}coverage/
+    steps:
+      - name: Download the coverage report
+        if: needs.coverage.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-report
+          path: site/coverage
+
+      - name: Write the badges
+        env:
+          TEST: ${{ needs.test.result }}
+          DYNAMIC_ANALYSIS: ${{ needs.dynamic-analysis.result }}
+          STATIC_ANALYSIS: ${{ needs.static-analysis.result }}
+          COVERAGE: ${{ needs.coverage.result }}
+          TEST_COUNT: ${{ needs.coverage.outputs.tests }}
+          PERCENT: ${{ needs.coverage.outputs.percent }}
+        run: |
+          mkdir -p site/badges
+
+          # write <file> <label> <result of the job> <message if it passed> <colour if it passed>
+          write() {
+            case $3 in
+              success) message=$4 color=$5 ;;
+              failure) message=failing color=red ;;
+              *) message="not run" color=lightgrey ;;
+            esac
+            jq -n --arg label "$2" --arg message "$message" --arg color "$color" \
+              '{schemaVersion: 1, label: $label, message: $message, color: $color}' | tee "site/badges/$1.json"
+          }
+
+          if ((PERCENT >= 90)); then coverage_color=brightgreen
+          elif ((PERCENT >= 75)); then coverage_color=yellow
+          else coverage_color=red
+          fi
+
+          write tests "tests" "$TEST" "${TEST_COUNT:+$TEST_COUNT }passed" brightgreen
+          write coverage "coverage" "$COVERAGE" "$PERCENT%" "$coverage_color"
+          write static-analysis "static analysis" "$STATIC_ANALYSIS" passed brightgreen
+          write dynamic-analysis "dynamic analysis" "$DYNAMIC_ANALYSIS" passed brightgreen
+
+      - name: Upload the pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+      - name: Deploy the pages
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

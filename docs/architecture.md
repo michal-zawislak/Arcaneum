@@ -409,7 +409,7 @@ What changes in the elements of release 1:
 | **The speed on a slow computer is not known** (R-27). The computer for the game table is the computer of the client, with an RTX 5070. A laptop without a separate graphics card is much slower, and there is none to test with. | The quality levels: a slow computer gets the simple picture without traced glass (QR-07). Measure again before the client uses a different computer at the table. |
 | **WSL uses the processor for OpenGL without a special setting.** | The executable sets it (ADR 0006). [S015](plan.md#s015-executable-arcaneum-first-part) and [S013](plan.md#s013-measurement-50-crystals) check it. |
 | **C++ modules and Qt in one program** can fail with one of the compilers. | [S001](plan.md#s001-targets-and-checks-on-windows) and [S002](plan.md#s002-the-same-targets-and-checks-on-ubuntu) check this first. The fallback is headers for the full project. |
-| **Release 1 is large** (170 steps, R-07). | After phase 1 and phase 8 there is a program that runs. In phase 9, each step is a visible part. |
+| **Release 1 is large** (171 steps, R-07). | After phase 1 and phase 8 there is a program that runs. In phase 9, each step is a visible part. |
 | An arrangement without crossings is possible only for threads without a loop in any direction. | FR-28 asks only for this case. For all others, the app makes few crossings, and not zero. |
 | The folder `images/` only grows. | Accepted in ADR 0003. A function to clean up can come later. |
 

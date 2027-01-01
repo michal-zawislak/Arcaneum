@@ -1,5 +1,15 @@
 # Arcaneum
 
+[![CI](https://img.shields.io/github/actions/workflow/status/michal-zawislak/Arcaneum/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/michal-zawislak/Arcaneum/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/endpoint?url=https://michal-zawislak.github.io/Arcaneum/badges/tests.json)](https://github.com/michal-zawislak/Arcaneum/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://michal-zawislak.github.io/Arcaneum/badges/coverage.json)](https://michal-zawislak.github.io/Arcaneum/coverage/)
+[![Static analysis](https://img.shields.io/endpoint?url=https://michal-zawislak.github.io/Arcaneum/badges/static-analysis.json)](https://github.com/michal-zawislak/Arcaneum/actions/workflows/ci.yml)
+[![Dynamic analysis](https://img.shields.io/endpoint?url=https://michal-zawislak.github.io/Arcaneum/badges/dynamic-analysis.json)](https://github.com/michal-zawislak/Arcaneum/actions/workflows/ci.yml)
+
+![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C?logo=cplusplus&logoColor=white)
+![Qt Quick 6](https://img.shields.io/badge/Qt%20Quick-6-41CD52?logo=qt&logoColor=white)
+![Windows 11 and Ubuntu 24.04](https://img.shields.io/badge/platforms-Windows%2011%20%7C%20Ubuntu%2024.04-4C566A)
+
 Arcaneum is a desktop app for game masters who prepare tabletop role-playing games. It works like a detective board, but the people, places, items and secrets of your world are glass crystals that levitate in the cosmos, connected by glowing threads.
 
 It helps you prepare situations, not a fixed plot. It builds on two ideas from [The Alexandrian](https://thealexandrian.net): scenarios made of connected nodes, and the [Three Clue Rule](https://thealexandrian.net/wordpress/1118/roleplaying-games/three-clue-rule), which says that each conclusion the players must reach needs at least three clues. Arcaneum counts the clues and warns you when some are missing.
@@ -99,6 +109,9 @@ wsl -- bash -lc "cmake --workflow --preset clang-debug"
 | Undefined behaviour | – | `clang-asan` |
 | Data races, in the tests without Qt | – | `clang-tsan` |
 | Static analysis | `msvc-analyze` | `clang-tidy` |
+| Coverage of the tests | `msvc-coverage` | `clang-coverage` |
 | Format | `format` | – |
 
 ThreadSanitizer reports data races that do not exist when it runs with a Qt that was compiled without it. So each test program that uses Qt has the CTest label `qt`, and `clang-tsan` leaves it out.
+
+GitHub Actions runs these checks for each push to `main` and for each pull request. The [coverage report](https://michal-zawislak.github.io/Arcaneum/coverage/) comes from the last run on `main`.

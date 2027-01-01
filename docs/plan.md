@@ -2,12 +2,12 @@
 
 - Status: Proposed. It waits for the approval of the client, together with [architecture.md](architecture.md).
 - Date: 2026-12-28
-- Scope: release 1, all requirements with priority 1. 170 steps.
+- Scope: release 1, all requirements with priority 1. 171 steps.
 - Based on: [requirements.md](requirements.md), [ui-design.md](ui-design.md), [architecture.md](architecture.md) and the [ADRs](adr/)
 
 ## How to use this plan
 
-- One step at a time, in this sequence. Each step is one element with its test, and after each step the project builds and all tests pass.
+- One step at a time, in this sequence. A step that is added later gets the next free number, so that the other numbers stay: S171 comes after S003. Each step is one element with its test, and after each step the project builds and all tests pass.
 - Start a step with `/cpp-developer S001`, if possible in a new conversation.
 - The developer ticks a test or a condition after seeing it pass. The developer ticks the step in the overview when the client accepts it.
 - A step contains its full definition. If something is missing or does not work, the developer stops and asks. Changes of a definition are the work of `/software-architect`.
@@ -25,6 +25,7 @@
 - [x] S001 Targets and checks on Windows
 - [x] S002 The same targets and checks on Ubuntu
 - [x] S003 Value `Title`
+- [x] S171 CI with GitHub Actions
 - [ ] S004 Value `FolderName`
 - [ ] S005 Aggregate `Arcanum`, first part
 - [ ] S006 Port `ArcanumStore`, first part
@@ -266,6 +267,20 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - [x] only white space gives `TitleEmpty`
   - [x] 200 characters `ł` are accepted, 201 give `TitleTooLong`
   - [x] a byte sequence that is not UTF-8 gives `NotUtf8`
+
+### S171 CI with GitHub Actions
+- Requirements: CON-01
+- Depends on: S002 (The same targets and checks on Ubuntu), S003 (`Title`, the first tests)
+- Definition:
+  - GitHub runs all checks for each push to `main` and for each pull request: the tests in Debug and Release on both systems, format, static analysis with both compilers, memory errors, undefined behaviour and data races
+  - the checks use the same presets as the developer. A new preset measures the coverage on Ubuntu.
+  - Qt is compiled one time for each system and kept for all checks and for later runs
+  - the README shows if the checks pass, the number of tests and the coverage in percent. The full coverage report is a page on GitHub.
+- Tests:
+  - [ ] all checks pass on GitHub
+  - [ ] a later run does not compile Qt again
+- Done when:
+  - [ ] each badge in the README on GitHub shows a value, and the coverage badge opens the report
 
 ### S004 Value `FolderName`
 - Requirements: FR-26, FR-31
@@ -2610,7 +2625,7 @@ Each requirement with priority 1, and the steps that name it:
 | QR-03 Old sigils | S010, S061, S100, S170 |
 | QR-04 No network | S166, S168, S170 |
 | QR-07 Smooth movement | S007, S011, S012, S013, S133, S134, S135, S137, S141, S143, S146, S165, S170 |
-| CON-01 | S001, S002, S012, S015, S122, S168, S169 |
+| CON-01 | S001, S002, S012, S015, S122, S168, S169, S171 |
 | CON-02 | S014, S015, S144 |
 | CON-04 | S001, S015, S122 |
 
