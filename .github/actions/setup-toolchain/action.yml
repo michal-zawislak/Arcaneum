@@ -17,7 +17,7 @@ runs:
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends \
           clang-23 clang-tidy-23 libclang-rt-23-dev llvm-23 libstdc++-16-dev \
-          autoconf autoconf-archive automake libtool pkg-config \
+          autoconf autoconf-archive automake libltdl-dev libtool pkg-config \
           libgl-dev libx11-dev libx11-xcb-dev libxkbcommon-dev libxkbcommon-x11-dev \
           libxcb1-dev libxcb-cursor-dev libxcb-glx0-dev libxcb-icccm4-dev libxcb-image0-dev \
           libxcb-keysyms1-dev libxcb-randr0-dev libxcb-render0-dev libxcb-render-util0-dev \
