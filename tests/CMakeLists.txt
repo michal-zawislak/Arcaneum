@@ -20,3 +20,17 @@ function(arcaneum_add_layer_tests layer)
     # The coverage tool of MSVC can slow down the start of a program to more than the default of 5 seconds.
     gtest_discover_tests(${name} DISCOVERY_MODE PRE_TEST DISCOVERY_TIMEOUT 60)
 endfunction()
+
+add_subdirectory(domain)
+
+cmake_path(GET PROJECT_BINARY_DIR FILENAME build_tree)
+mz_add_coverage_report_target(coverage
+    TARGETS
+        arcaneum_domain_tests
+    TEST_COMMAND
+        "${CMAKE_CTEST_COMMAND}" -C Coverage --output-on-failure --parallel 8
+    EXCLUDE
+        "(^|.*[/\\\\])tests[/\\\\]"
+        "(^|.*[/\\\\])${build_tree}[/\\\\]"
+        "(^|.*[/\\\\])vcpkg[^/\\\\]*[/\\\\]"
+)

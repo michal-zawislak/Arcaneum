@@ -1,6 +1,6 @@
 # ADR 0008: Errors in C++
 
-- Status: Proposed
+- Status: Accepted by the client on 2027-01-01
 - Requirements: FR-23, FR-33, FR-58, QR-02
 
 ## Context

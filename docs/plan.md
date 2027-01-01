@@ -24,7 +24,7 @@
 
 - [x] S001 Targets and checks on Windows
 - [x] S002 The same targets and checks on Ubuntu
-- [ ] S003 Value `Title`
+- [x] S003 Value `Title`
 - [ ] S004 Value `FolderName`
 - [ ] S005 Aggregate `Arcanum`, first part
 - [ ] S006 Port `ArcanumStore`, first part
@@ -235,7 +235,7 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - the sample files `AboutWindow.qml` and `Main.qml` are removed. `EnergyLink.qml` and its two shaders stay until S139 replaces them.
 - Tests:
   - [ ] one test in each test program passes
-  - [ ] a file in `domain` that includes a Qt header does not build
+  - [x] a file in `domain` that includes a Qt header does not build
   - [ ] a file in `application` that uses a type of `adapters` does not build
 - Done when:
   - [ ] a file of the target `window` uses a type of the target `domain`, and both build with the module system that the developer selected (architecture.md, section 6)
@@ -262,10 +262,10 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - operations: text; equal if all bytes are equal
   - errors: `TitleEmpty`, `TitleTooLong`, `NotUtf8`
 - Tests:
-  - [ ] `"  Bloody \n letter "` gives `"Bloody letter"`
-  - [ ] only white space gives `TitleEmpty`
-  - [ ] 200 characters `ł` are accepted, 201 give `TitleTooLong`
-  - [ ] a byte sequence that is not UTF-8 gives `NotUtf8`
+  - [x] `"  Bloody \n letter "` gives `"Bloody letter"`
+  - [x] only white space gives `TitleEmpty`
+  - [x] 200 characters `ł` are accepted, 201 give `TitleTooLong`
+  - [x] a byte sequence that is not UTF-8 gives `NotUtf8`
 
 ### S004 Value `FolderName`
 - Requirements: FR-26, FR-31
