@@ -2691,3 +2691,12 @@ Each requirement with priority 1, and the steps that name it:
 CON-03 (a second entry point later) needs no step of its own. It follows from the rule that only entry points know the window, and the build checks this rule (S001).
 
 Not in this plan, because they have priority 2 or 3: FR-09, FR-17 to FR-19, FR-22, FR-25, FR-36, FR-38 to FR-41, FR-43, FR-44, FR-47 to FR-55, FR-62 to FR-66, FR-72, FR-74 to FR-79, FR-82, QR-05, QR-06. Section 10 of architecture.md says which elements they add. The architect writes their steps when release 1 is accepted. FR-25 first needs a flow and a screen from `/ui-designer`.
+
+## Ideas for later
+
+These are wishes of the client without a requirement yet. They are not in release 1 and have no steps. Before one of them gets steps, `/requirements-analyst` writes its requirement.
+
+- **A gem with more than one colour** (client, 2027-01-01). A shard can have two or more colours that run into each other in the glass.
+  - It changes: `Colour` in `Shard` and in the seeds (S018, S023, S024), the file format, the colour wheel (UI-16), `ShardLight` (S129) and the crystal shader (S137).
+  - Release 1 needs no preparation: a shard with one colour stays valid, and its file can be read as a gem with one colour.
+  - To decide: how many colours, where they meet in the gem, and how the contrast rule of S129 works with more than one pale light.
