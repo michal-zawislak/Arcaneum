@@ -70,6 +70,13 @@ TEST_F(ArcanumSessionTest, OpensAnotherArcanumAfterClose) {
 
 //--- Bugs of the caller
 
+TEST_F(ArcanumSessionDeathTest, OpeningWhileAnArcanumIsOpenEndsTheProgram) {
+    session().open(folderNamed("Drowned Coast"), arcanumNamed("Drowned Coast"));
+
+    EXPECT_DEATH(session().open(folderNamed("North Coast"), arcanumNamed("North Coast")),
+                 "Bug: .* an arcanum is already open");
+}
+
 TEST_F(ArcanumSessionDeathTest, ReadingTheFolderWhileNothingIsOpenEndsTheProgram) {
     EXPECT_DEATH(std::ignore = session().folder(), "Bug: .* no arcanum is open");
 }

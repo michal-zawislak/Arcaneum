@@ -33,7 +33,7 @@
 - [x] S008 Service `ArcanumSession`, first part
 - [x] S009 Use case `CreateArcanum`
 - [x] S172 Use case `GetArcanum`, first part
-- [ ] S173 Use case `OpenArcanum`, first part
+- [x] S173 Use case `OpenArcanum`, first part
 - [ ] S010 Adapter `JsonArcanumStore`, first part
 - [ ] S011 Adapter `WorkerRunner`
 - [ ] S012 Renderer: `SkyItem` draws one crystal
@@ -346,11 +346,13 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - fields: folder, current `Arcanum`; both are empty while no arcanum is open
   - operations: open(folder, arcanum), close(), isOpen, folder, arcanum
   - to read folder or arcanum while nothing is open is a bug of the caller
+  - to open while an arcanum is open, also the same one, is a bug of the caller
   - used only on the application thread
   - S058 adds changes, the history and the save state
 - Tests:
   - [x] a new session is not open
   - [x] after open, it gives the folder and the arcanum; after close, it is not open
+  - [x] to open a second arcanum without close ends the program
 
 ### S009 Use case `CreateArcanum`
 - Requirements: FR-31
@@ -396,9 +398,9 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - uses: `ArcanumStore` load, in a work of `BackgroundRunner`
   - S061 adds the lock, the images, the last place and the list of last arcana
 - Tests:
-  - [ ] "Drowned Coast" is in `D:\Games\Drowned Coast`: after the call, this folder and this arcanum are open in the session
-  - [ ] each error of the store is given to `done`, and the session stays closed
-  - [ ] when `done` is called, the arcanum is already open
+  - [x] "Drowned Coast" is in `D:\Games\Drowned Coast`: after the call, this folder and this arcanum are open in the session
+  - [x] each error of the store is given to `done`, and the session stays closed
+  - [x] when `done` is called, the arcanum is already open
 
 ### S010 Adapter `JsonArcanumStore`, first part
 - Requirements: FR-26, FR-31, FR-33, QR-02, QR-03

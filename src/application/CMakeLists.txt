@@ -7,12 +7,14 @@ mz_target_enable_coverage(arcaneum_application)
 target_sources(arcaneum_application
     PRIVATE
         interactors/create_arcanum.cpp
+        interactors/open_arcanum.cpp
     PUBLIC
         FILE_SET CXX_MODULES
         FILES
             application.cppm
             interactors/create_arcanum.cppm
             interactors/get_arcanum.cppm
+            interactors/open_arcanum.cppm
             services/arcanum_session.cppm
 )
 

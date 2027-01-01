@@ -13,6 +13,9 @@ public:
     ~ArcanumSession() = default;
 
     void open(std::filesystem::path folder, domain::Arcanum arcanum) {
+        if (opened_) {
+            endBecauseOfBug("ArcanumSession was opened while an arcanum is already open");
+        }
         opened_.emplace(std::move(folder), std::move(arcanum));
     }
     void close() noexcept { opened_.reset(); }
@@ -29,10 +32,14 @@ private:
 
     [[nodiscard]] const Opened& opened() const {
         if (!opened_) {
-            std::println(std::cerr, "Bug: ArcanumSession was read while no arcanum is open");
-            std::terminate();
+            endBecauseOfBug("ArcanumSession was read while no arcanum is open");
         }
         return *opened_;
+    }
+
+    [[noreturn]] static void endBecauseOfBug(std::string_view bug) {
+        std::println(std::cerr, "Bug: {}", bug);
+        std::terminate();
     }
 
     std::optional<Opened> opened_;
