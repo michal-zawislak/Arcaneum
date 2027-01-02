@@ -40,7 +40,7 @@
 - [x] S012 Renderer: `SkyItem` draws one crystal
 - [x] S021 Value `Marks`
 - [x] S174 Value `ShardKind`
-- [ ] S175 Sky: `CrystalShape`
+- [x] S175 Sky: `CrystalShape`
 - [ ] S176 Renderer: the glass of the four gems
 - [ ] S013 Measurement: 50 crystals
 - [ ] S014 Window, first part: name and crystal
@@ -498,11 +498,11 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
     - lift: 0.01 of the height × sin(0.55 × time + 40 × variation)
   - turned(shape, pose): the faces after the turn, a nod of 0.08 radians to the viewer, and the lean (function `turn` of the prototype)
 - Tests:
-  - [ ] each kind has the number of faces of the table
-  - [ ] each shape is closed: for each kind and 40 variations, a ray from the middle in 1,000 directions meets a face at a distance below 0.53
-  - [ ] for each kind and 40 variations: the highest and the lowest point are 0.48 to 0.53 from the middle, and the half width is in the range of the table
-  - [ ] the same input gives the same faces, and another variation gives other faces
-  - [ ] a `clue` and a `container` never turn more than the value of the table. A `shard` and a `revelation` make a full turn in 62 to 126 seconds.
+  - [x] each kind has the number of faces of the table
+  - [x] each shape is closed: for each kind and 40 variations, a ray from the middle in 1,000 directions meets a face at a distance below 0.53
+  - [x] for each kind and 40 variations: the highest and the lowest point are 0.48 to 0.53 from the middle, and the half width is in the range of the table
+  - [x] the same input gives the same faces, and another variation gives other faces
+  - [x] a `clue` and a `container` never turn more than the value of the table. A `shard` and a `revelation` make a full turn in 62 to 126 seconds.
 
 ### S176 Renderer: the glass of the four gems
 - Requirements: FR-11, FR-20, CON-01, QR-07, UD-99, UD-100

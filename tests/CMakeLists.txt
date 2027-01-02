@@ -27,6 +27,7 @@ add_subdirectory(application)
 add_subdirectory(adapters_storage)
 add_subdirectory(adapters_system)
 add_subdirectory(renderer)
+add_subdirectory(sky)
 
 cmake_path(GET PROJECT_BINARY_DIR FILENAME build_tree)
 mz_add_coverage_report_target(coverage
@@ -37,6 +38,7 @@ mz_add_coverage_report_target(coverage
         arcaneum_adapters_storage_tests
         arcaneum_adapters_system_tests
         arcaneum_renderer_tests
+        arcaneum_sky_tests
     TEST_COMMAND
         "${CMAKE_CTEST_COMMAND}" -C Coverage --output-on-failure --parallel 8
     EXCLUDE
