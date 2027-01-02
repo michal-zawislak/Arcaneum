@@ -112,6 +112,9 @@ jobs:
         uses: ./.github/actions/setup-toolchain
 
       - name: Run the check
+        # Git Bash gives an administrator, such as the Windows runner, the right to create folders everywhere.
+        # Then the tests for a folder without write permission fail.
+        shell: pwsh
         # The tests of the renderer need a screen, and the Linux runner has none.
         run: ${{ runner.os == 'Linux' && 'xvfb-run --auto-servernum' || '' }} cmake --workflow --preset ${{ matrix.preset }}
 
