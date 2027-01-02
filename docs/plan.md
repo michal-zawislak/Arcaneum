@@ -43,7 +43,7 @@
 - [x] S175 Sky: `CrystalShape`
 - [x] S176 Renderer: the glass of the four gems
 - [x] S013 Measurement: 50 crystals
-- [ ] S014 Window, first part: name and crystal
+- [x] S014 Window, first part: name and crystal
 - [ ] S015 Executable `arcaneum`, first part
 
 **Phase 2: Domain values**
@@ -556,10 +556,10 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - createArcanum calls `CreateArcanum`, and then `OpenArcanum` with the same folder. After that, the name is below the crystal. It comes from `GetArcanum`, because the app cleans the typed text.
   - the final screens replace this window
 - Tests:
-  - [ ] with a fake use case: Enter in the field calls it one time with the name and the folder
-  - [ ] "  Drowned   Coast " is typed: the name below the crystal is "Drowned Coast", as `GetArcanum` gives it
-  - [ ] after the creation, `OpenArcanum` gets the same folder. After an error of `CreateArcanum`, it is not called.
-  - [ ] an error is shown as text, and the name stays in the field
+  - [x] with a fake use case: Enter in the field calls it one time with the name and the folder
+  - [x] "  Drowned   Coast " is typed: the name below the crystal is "Drowned Coast", as `GetArcanum` gives it
+  - [x] after the creation, `OpenArcanum` gets the same folder. After an error of `CreateArcanum`, it is not called.
+  - [x] an error is shown as text, and the name stays in the field
 
 ### S015 Executable `arcaneum`, first part
 - Requirements: CON-01, CON-02, CON-04
