@@ -1,5 +1,6 @@
 file(GLOB_RECURSE formatted_files CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/apps/*.cpp"
+    "${PROJECT_SOURCE_DIR}/apps/*.hpp"
     "${PROJECT_SOURCE_DIR}/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/*.cppm"
     "${PROJECT_SOURCE_DIR}/src/*.hpp"

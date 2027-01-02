@@ -44,7 +44,7 @@
 - [x] S176 Renderer: the glass of the four gems
 - [x] S013 Measurement: 50 crystals
 - [x] S014 Window, first part: name and crystal
-- [ ] S015 Executable `arcaneum`, first part
+- [x] S015 Executable `arcaneum`, first part
 
 **Phase 2: Domain values**
 
@@ -569,9 +569,9 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - WSL: if the file `/dev/dxg` is there and `GALLIUM_DRIVER` is not set, it sets this variable to `d3d12` before Qt starts
   - the end: closes the window, calls finish() of the runner, and then ends all objects in the opposite sequence of their creation
 - Tests:
-  - [ ] one test with the real adapters and a window without a screen: type a name, press Enter, and the folder has a correct `arcanum.json`
+  - [x] one test with the real adapters and a window without a screen: type a name, press Enter, and the folder has a correct `arcanum.json`
 - Done when:
-  - [ ] the program starts, creates an arcanum and ends without a message, on Windows and in WSL
+  - [x] the program starts, creates an arcanum and ends without a message, on Windows and in WSL
 
 ## Phase 2: Domain values
 

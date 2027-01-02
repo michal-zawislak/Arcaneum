@@ -30,6 +30,7 @@ add_subdirectory(renderer)
 add_subdirectory(sky)
 add_subdirectory(view_models)
 add_subdirectory(window)
+add_subdirectory(app)
 
 cmake_path(GET PROJECT_BINARY_DIR FILENAME build_tree)
 mz_add_coverage_report_target(coverage
@@ -44,6 +45,7 @@ mz_add_coverage_report_target(coverage
         arcaneum_sky_tests
         arcaneum_view_models_tests
         arcaneum_window_tests
+        arcaneum_app_tests
     TEST_COMMAND
         "${CMAKE_CTEST_COMMAND}" -C Coverage --output-on-failure --parallel 8
     EXCLUDE

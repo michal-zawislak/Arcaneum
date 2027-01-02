@@ -1,14 +1,40 @@
 include(Qt)
 
+# --- Everything of the app except main, so that a test can start it ---
+
+mz_add_layer(PREFIX arcaneum LAYER app)
+mz_target_enable_coverage(arcaneum_app)
+
+target_sources(arcaneum_app
+    PRIVATE
+        app.cpp
+        app.hpp
+)
+
+target_include_directories(arcaneum_app PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+
+target_link_libraries(arcaneum_app
+    PUBLIC
+        arcaneum::adapters_storage
+        arcaneum::adapters_system
+        arcaneum::application
+        arcaneum::view_models
+        Qt6::Gui
+        Qt6::Qml
+    PRIVATE
+        arcaneum::window
+)
+
+# --- Executable ---
+
 qt_add_executable(arcaneum WIN32 main.cpp)
 
 target_compile_definitions(arcaneum PRIVATE ARCANEUM_VERSION="${PROJECT_VERSION}")
 
 target_link_libraries(arcaneum
     PRIVATE
-        arcaneum::renderer
-        Qt6::Quick
-        mz::compile_options
+        arcaneum::app
+        Qt6::Gui
 )
 
 if(WIN32)
