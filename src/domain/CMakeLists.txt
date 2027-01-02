@@ -12,5 +12,6 @@ target_sources(arcaneum_domain
             domain.cppm
             folder_name.cppm
             marks.cppm
+            shard_kind.cppm
             title.cppm
 )

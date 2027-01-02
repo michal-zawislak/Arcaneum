@@ -238,7 +238,7 @@ Rules that the build cannot see, and that a review checks:
 - An entry point does not use a port. It sees the ports only because the errors of some use cases come from them.
 - An entry point receives events from the `EventBus`, but it never publishes one. A receiver does not change the arcanum.
 - A view model contains no rule. What is permitted, counted or stored comes from a use case.
-- Only `kindOf` decides which kind a shard is. `sky`, `view_models` and `window` get the kind and do not calculate it from the marks.
+- Only `kindOf` decides which kind a shard is. `sky`, `view_models` and `window` get the kind and do not calculate it from the marks. To know if a shard is a clue or a revelation, ask its marks and not its kind. The kind shows only the first one.
 - `sky` and `renderer` contain no texts. Names and sentences are the work of `view_models` and `window`.
 
 **Names:** `AddShard` is the interface of a use case, in `use_cases/`, and `AddShardInteractor` is its implementation, in `interactors/`. Ports have the name of the need (`ArcanumStore`), and adapters the name of the technology (`JsonArcanumStore`).

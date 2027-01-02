@@ -39,7 +39,7 @@
 - [x] S011 Adapter `WorkerRunner`
 - [x] S012 Renderer: `SkyItem` draws one crystal
 - [x] S021 Value `Marks`
-- [ ] S174 Value `ShardKind`
+- [x] S174 Value `ShardKind`
 - [ ] S175 Sky: `CrystalShape`
 - [ ] S176 Renderer: the glass of the four gems
 - [ ] S013 Measurement: 50 crystals
@@ -470,9 +470,10 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - kindOf(marks, isContainer): the first one that is true: `container` if isContainer is on, `revelation` if the shard has this mark, `clue` if it has this mark, and else `shard`
   - the mark found does not change the kind
   - this is the only place with this sequence. All other elements get the kind and do not calculate it.
+  - to know if a shard is a clue or a revelation, ask its marks and not its kind. The kind shows only the first one.
 - Tests:
-  - [ ] the eight combinations of clue, revelation and isContainer: four give `container`, two `revelation`, one `clue` and one `shard`
-  - [ ] the mark found changes none of them
+  - [x] the eight combinations of clue, revelation and isContainer: four give `container`, two `revelation`, one `clue` and one `shard`
+  - [x] the mark found changes none of them
 
 ### S175 Sky: `CrystalShape`
 - Requirements: FR-07, FR-16, FR-56, UD-99
