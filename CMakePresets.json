@@ -175,6 +175,15 @@
             ]
         },
         {
+            "name": "msvc-measure",
+            "displayName": "MSVC measurement: pictures per second of the sky",
+            "configurePreset": "msvc",
+            "configuration": "Release",
+            "targets": [
+                "measure"
+            ]
+        },
+        {
             "name": "format",
             "displayName": "Format check",
             "configurePreset": "msvc",
@@ -228,6 +237,15 @@
             "configuration": "Coverage",
             "targets": [
                 "coverage"
+            ]
+        },
+        {
+            "name": "clang-measure",
+            "displayName": "Clang measurement: pictures per second of the sky",
+            "configurePreset": "clang",
+            "configuration": "Release",
+            "targets": [
+                "measure"
             ]
         }
     ],
@@ -350,6 +368,14 @@
             ]
         },
         {
+            "name": "msvc-measure",
+            "displayName": "MSVC measurement: pictures per second of the sky",
+            "steps": [
+                { "type": "configure", "name": "msvc" },
+                { "type": "build", "name": "msvc-measure" }
+            ]
+        },
+        {
             "name": "format",
             "displayName": "Format check",
             "steps": [
@@ -415,6 +441,14 @@
             "steps": [
                 { "type": "configure", "name": "clang" },
                 { "type": "build", "name": "clang-coverage" }
+            ]
+        },
+        {
+            "name": "clang-measure",
+            "displayName": "Clang measurement: pictures per second of the sky",
+            "steps": [
+                { "type": "configure", "name": "clang" },
+                { "type": "build", "name": "clang-measure" }
             ]
         }
     ]

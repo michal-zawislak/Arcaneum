@@ -37,6 +37,7 @@ mz_add_coverage_report_target(coverage
         arcaneum_application_tests
         arcaneum_adapters_storage_tests
         arcaneum_adapters_system_tests
+        arcaneum_measure_sky
         arcaneum_renderer_tests
         arcaneum_sky_tests
     TEST_COMMAND

@@ -117,3 +117,11 @@ ThreadSanitizer reports data races that do not exist when it runs with a Qt that
 The tests of the renderer draw real pictures, so they need a screen. On Ubuntu without one, install `xvfb` and put `xvfb-run` before the command.
 
 GitHub Actions runs these checks for each push to `main` and for each pull request. The [coverage report](https://michal-zawislak.github.io/Arcaneum/coverage/) comes from the last run on `main`.
+
+### Speed of the picture
+
+The presets `msvc-measure` and `clang-measure` show the sky in a window of 1920 × 1080 for 3 minutes and print how many pictures per second the computer can draw. Do not use the computer meanwhile. In WSL, the graphics card needs a setting, or the processor draws the picture:
+
+```sh
+wsl -- bash -lc "GALLIUM_DRIVER=d3d12 cmake --workflow --preset clang-measure"
+```

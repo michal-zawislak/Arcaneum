@@ -42,7 +42,7 @@
 - [x] S174 Value `ShardKind`
 - [x] S175 Sky: `CrystalShape`
 - [x] S176 Renderer: the glass of the four gems
-- [ ] S013 Measurement: 50 crystals
+- [x] S013 Measurement: 50 crystals
 - [ ] S014 Window, first part: name and crystal
 - [ ] S015 Executable `arcaneum`, first part
 
@@ -540,11 +540,11 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - picture 2: one found `container` whose glass is as wide as the window, as in the flight into a shard (S126). This crystal has the most pixels.
   - both pictures at the resolutions 2, 1 and 0.6 of S176, which are the full, the normal and the reduced level of ADR 0006
 - Tests:
-  - [ ] the program ends by itself and prints the values
+  - [x] the program ends by itself and prints the values
 - Done when:
-  - [ ] the values for the computer of the client on Windows and in WSL are in architecture.md, section 11. For comparison: the prototype needs 4.4 ms for picture 1 at the resolution 2, with the RTX 5070.
-  - [ ] if the resolution 1 gives less than 60 pictures per second for one of the pictures on the computer of the client, stop and ask the architect
-  - [ ] if the resolution 2 gives less than 120 for one of them, the threads, the glow and the sky possibly have not enough time: ask the architect which level S135 starts with
+  - [x] the values for the computer of the client on Windows and in WSL are in architecture.md, section 11. For comparison: the prototype needs 4.4 ms for picture 1 at the resolution 2, with the RTX 5070.
+  - [x] if the resolution 1 gives less than 60 pictures per second for one of the pictures on the computer of the client, stop and ask the architect
+  - [x] if the resolution 2 gives less than 120 for one of them, the threads, the glow and the sky possibly have not enough time: ask the architect which level S135 starts with
 
 ### S014 Window, first part: name and crystal
 - Requirements: CON-02, FR-31
@@ -2320,7 +2320,7 @@ First the calculations of the sky without Qt (target `sky`), then the passes of 
   - input: the time of each picture, and how many pictures per second the screen can show
   - one level down: the average of 1.5 seconds is below 50 pictures per second, or below 90 % of a screen with less than 60
   - one level up: not before 60 seconds, only when the person enters a new space, and only if one picture took less than 40 % of its time. A level that failed two times is not tried again until the next start.
-  - the start: `Full`, or `Simple` if the graphics device is the processor. The client accepted the smooth edges of `Full`, thus the app starts with them and goes down only if the computer is too slow. S013 can change this.
+  - the start: `Full`, or `Simple` if the graphics device is the processor. The client accepted the smooth edges of `Full`, thus the app starts with them and goes down only if the computer is too slow. The client confirmed this on 2027-01-02, after the measurement of S013.
   - pictures during the first second, during a change of the window size, or while the window is not visible do not count
 - Tests:
   - [ ] 40 pictures per second for 1.5 seconds: one level down
