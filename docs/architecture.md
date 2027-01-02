@@ -82,7 +82,7 @@ flowchart TB
   subgraph apps["apps/arcaneum"]
     MAIN["main: creates and connects everything"]
   end
-  subgraph entry["entrypoints"]
+  subgraph entry["entrypoints/gui"]
     WIN["window<br>QML screens"]
     VM["view_models"]
     SKY["sky<br>camera, shapes, ways of the threads"]
@@ -199,10 +199,11 @@ src/
     qt/          images, text comparison
     system/      clock, IDs, worker, log. No Qt.
   entrypoints/
-    sky/         no Qt
-    renderer/    SkyItem and shaders
-    view_models/
-    window/      QML, fonts, photos
+    gui/
+      sky/         no Qt
+      renderer/    SkyItem and shaders
+      view_models/
+      window/      QML, fonts, photos
 apps/arcaneum/   the executable
 tests/           one test program for each target, and the example arcana of each format
 ```
