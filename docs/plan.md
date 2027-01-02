@@ -38,7 +38,7 @@
 - [x] S010 Adapter `JsonArcanumStore`, first part
 - [x] S011 Adapter `WorkerRunner`
 - [x] S012 Renderer: `SkyItem` draws one crystal
-- [ ] S021 Value `Marks`
+- [x] S021 Value `Marks`
 - [ ] S174 Value `ShardKind`
 - [ ] S175 Sky: `CrystalShape`
 - [ ] S176 Renderer: the glass of the four gems
@@ -459,8 +459,8 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - value `Mark`: one of `clue`, `revelation`, `found`
   - operations: with(mark, on) gives new marks; has(mark)
 - Tests:
-  - [ ] new marks are all off
-  - [ ] clue and revelation can be on at the same time
+  - [x] new marks are all off
+  - [x] clue and revelation can be on at the same time
 
 ### S174 Value `ShardKind`
 - Requirements: FR-02, FR-07, FR-16, UD-99, UD-101

@@ -11,5 +11,6 @@ target_sources(arcaneum_domain
             arcanum.cppm
             domain.cppm
             folder_name.cppm
+            marks.cppm
             title.cppm
 )
