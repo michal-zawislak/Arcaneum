@@ -436,7 +436,18 @@ What changes in the elements of release 1:
 | QR-02 At most 5 seconds of lost work | A write starts at most 2 seconds after a change. Typed text goes to the arcanum every second. Each write is complete or did not occur. Open: this is not certain yet if the computer itself stops ([ADR 0003](adr/0003-arcanum-folder-of-json-files.md), consequences). | [S059](plan.md#s059-service-autosave), [S123](plan.md#s123-check-of-a-sudden-stop) | – |
 | QR-03 Old files | `schemaVersion`, conversions, example files | [S100](plan.md#s100-adapter-jsonarcanumstore-sigils-and-seeds) | – |
 | QR-04 No network | No library for the network in the core. All resources are in the package. | [S166](plan.md#s166-check-of-the-full-window) | – |
-| QR-07 60 pictures per second, 30 at the game table | Only visible crystals, all of them in one pass, all threads in one pass, four quality levels | [S013](plan.md#s013-measurement-50-crystals), [S141](plan.md#s141-renderer-glow-and-final-picture), [S143](plan.md#s143-renderer-the-simple-picture), [S170](plan.md#s170-check-of-the-quality-requirements) | Prototype with the four gems: 4.4 ms for 50 mixed gems at the double resolution, on the RTX 5070. The values of the app come with [S013](plan.md#s013-measurement-50-crystals). |
+| QR-07 60 pictures per second, 30 at the game table | Only visible crystals, all of them in one pass, all threads in one pass, four quality levels | [S013](plan.md#s013-measurement-50-crystals), [S141](plan.md#s141-renderer-glow-and-final-picture), [S143](plan.md#s143-renderer-the-simple-picture), [S170](plan.md#s170-check-of-the-quality-requirements) | Prototype with the four gems: 4.4 ms for 50 mixed gems at the double resolution, on the RTX 5070. App: the table below. |
+
+**Speed of the app**, measured on 2027-01-02 with the program of [S013](plan.md#s013-measurement-50-crystals) on the computer of the client (RTX 5070). Each picture was shown for 30 seconds in a window of 1920 × 1080, without waiting for the screen. The values are the pictures per second, the average time of one picture, and the longest one.
+
+| Picture | Resolution | Windows (Direct3D 11) | WSL (OpenGL, `GALLIUM_DRIVER=d3d12`) |
+|---|---|---|---|
+| 50 crystals, each 200 px high | 2 | 176 (5.7 ms, longest 8.7 ms) | 102 (9.8 ms, longest 14.4 ms) |
+| | 1 | 526 (1.9 ms, longest 4.9 ms) | 175 (5.7 ms, longest 9.8 ms) |
+| | 0.6 | 1,019 (1.0 ms, longest 4.0 ms) | 227 (4.4 ms, longest 9.7 ms) |
+| One `container` as wide as the window | 2 | 159 (6.3 ms, longest 9.7 ms) | 96 (10.5 ms, longest 14.6 ms) |
+| | 1 | 532 (1.9 ms, longest 4.7 ms) | 185 (5.4 ms, longest 9.6 ms) |
+| | 0.6 | 1,118 (0.9 ms, longest 3.8 ms) | 238 (4.2 ms, longest 9.6 ms) |
 
 ## 12. Risks and open points
 
