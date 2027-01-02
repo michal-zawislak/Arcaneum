@@ -6,8 +6,7 @@ mz_target_enable_coverage(arcaneum_renderer)
 qt_add_qml_module(arcaneum_renderer
     URI Arcaneum.Renderer
     SOURCES
-        crystal_faces.cpp
-        crystal_faces.hpp
+        crystal.hpp
         sky_item.cpp
         sky_item.hpp
         sky_renderer.cpp
@@ -27,6 +26,7 @@ target_include_directories(arcaneum_renderer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}
 
 target_link_libraries(arcaneum_renderer
     PUBLIC
+        arcaneum::sky
         Qt6::Quick
     PRIVATE
         Qt6::GuiPrivate

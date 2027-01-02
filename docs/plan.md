@@ -41,7 +41,7 @@
 - [x] S021 Value `Marks`
 - [x] S174 Value `ShardKind`
 - [x] S175 Sky: `CrystalShape`
-- [ ] S176 Renderer: the glass of the four gems
+- [x] S176 Renderer: the glass of the four gems
 - [ ] S013 Measurement: 50 crystals
 - [ ] S014 Window, first part: name and crystal
 - [ ] S015 Executable `arcaneum`, first part
@@ -521,14 +521,14 @@ The thinnest path: the game master types the name of an arcanum, the app writes 
   - not in this step: the sky in a `container` (S138), and the glow behind a crystal (S137). The sky is still one dark colour.
   - `renderer` is the first target with Qt that imports a module of the core. If one of the compilers refuses this, stop and ask the architect (architecture.md, section 6).
 - Tests:
-  - [ ] the tests of S012 pass with the new input. The colour of a crystal is measured beside its star.
-  - [ ] each kind with the light 1, at eight different times: the brightest place is not more than 3 % of the height away from the middle of the crystal
-  - [ ] each kind with the light 0: its middle is not white, and the crystal is darker than with the light 1 and lighter than the sky
-  - [ ] two crystals in the list are at their places and have their colours
-  - [ ] the three resolutions give pictures of the same size, with the same colours beside the star and a difference of at most 10 %
+  - [x] the tests of S012 pass with the new input. The colour of a crystal is measured beside its star.
+  - [x] each kind with the light 1, at eight different times: the brightest place is not more than 3 % of the height away from the middle of the crystal
+  - [x] each kind with the light 0: its middle is not white, and the crystal is darker than with the light 1 and lighter than the sky
+  - [x] two crystals in the list are at their places and have their colours
+  - [x] the three resolutions give pictures of the same size, with the same colours beside the star and a difference of at most 10 %
 - Done when:
-  - [ ] the four gems are visible on Windows and in WSL
-  - [ ] the client compared them, found and not found, side by side with the case "The four gems" of the prototype (tab "Prototype", "The gems"), and accepts them. The `container` has no sky in it yet, and there is no glow behind the crystals.
+  - [x] the four gems are visible on Windows and in WSL
+  - [x] the client compared them, found and not found, side by side with the case "The four gems" of the prototype (tab "Prototype", "The gems"), and accepts them. The `container` has no sky in it yet, and there is no glow behind the crystals.
 
 ### S013 Measurement: 50 crystals
 - Requirements: QR-07, R-27

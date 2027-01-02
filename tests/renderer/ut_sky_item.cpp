@@ -4,16 +4,25 @@
 #include <QEventLoop>
 #include <QGuiApplication>
 #include <QImage>
+#include <QLineF>
+#include <QPointF>
 #include <QQuickWindow>
+#include <QRect>
+#include <QRectF>
 #include <QSize>
 #include <QString>
 #include <QTimer>
+#include <QTransform>
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <string>
+#include <tuple>
+#include <vector>
 
 #include "sky_item.hpp"
 
@@ -23,7 +32,71 @@ namespace {
 
 //--- Helpers
 
+using domain::ShardKind;
+
 constexpr QSize kSize{480, 270};
+constexpr QPointF kMiddle{240.0, 135.0};
+constexpr double kHeight = 215.0;
+constexpr QColor kBlue{0x2c, 0x62, 0xc8};
+constexpr QColor kRed{0xb8, 0x30, 0x48};
+
+Crystal crystalInTheMiddle(ShardKind kind, double light) {
+    return {.middle = kMiddle, .height = kHeight, .kind = kind, .variation = 0.5, .colour = kBlue, .light = light};
+}
+
+struct Light {
+    double red = 0.0;
+    double green = 0.0;
+    double blue = 0.0;
+};
+
+// Each crystal is glass at this place, also when it turns.
+Light besideTheStar(const QImage& image, const Crystal& crystal) {
+    QRectF area{0.0, 0.0, crystal.height * 0.06, crystal.height * 0.10};
+    area.moveCenter(crystal.middle + QPointF{crystal.height * 0.08, 0.0});
+    const auto pixels = area.toRect();
+
+    Light light;
+    for (int y = pixels.top(); y <= pixels.bottom(); ++y) {
+        for (int x = pixels.left(); x <= pixels.right(); ++x) {
+            const auto colour = image.pixelColor(x, y);
+            light.red += colour.red();
+            light.green += colour.green();
+            light.blue += colour.blue();
+        }
+    }
+    const auto count = static_cast<double>(pixels.width()) * pixels.height();
+    return {.red = light.red / count, .green = light.green / count, .blue = light.blue / count};
+}
+
+// As a part of the expected light.
+double largestDifference(const Light& light, const Light& expected) {
+    return std::max({
+        std::abs(light.red - expected.red) / expected.red,
+        std::abs(light.green - expected.green) / expected.green,
+        std::abs(light.blue - expected.blue) / expected.blue,
+    });
+}
+
+// The largest distance, if more than one pixel is the brightest.
+double fromTheBrightestPixelsTo(QPointF place, const QImage& image) {
+    int brightest = 0;
+    double distance = 0.0;
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            const auto colour = image.pixelColor(x, y);
+            const auto light = colour.red() + colour.green() + colour.blue();
+            const auto toPlace = QLineF{place, QPointF{x + 0.5, y + 0.5}}.length();
+            if (light > brightest) {
+                brightest = light;
+                distance = toPlace;
+            } else if (light == brightest) {
+                distance = std::max(distance, toPlace);
+            }
+        }
+    }
+    return distance;
+}
 
 QColor middle(const QImage& image) {
     return image.pixelColor(image.rect().center());
@@ -48,6 +121,28 @@ int rowsWithCrystal(const QImage& image) {
         rows += isOnlySky(image, y) ? 0 : 1;
     }
     return rows;
+}
+
+int columnsWithCrystal(const QImage& image) {
+    return rowsWithCrystal(image.transformed(QTransform{}.rotate(90.0)));
+}
+
+double brightness(const QColor& colour) {
+    return (colour.red() + colour.green() + colour.blue()) / 3.0;
+}
+
+double brightnessOfTheGlass(const QImage& image) {
+    double sum = 0.0;
+    int pixels = 0;
+    for (int y = 0; y < image.height(); ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            if (const auto colour = image.pixelColor(x, y); colour != corner(image)) {
+                sum += brightness(colour);
+                ++pixels;
+            }
+        }
+    }
+    return sum / pixels;
 }
 
 // Without this, a failed check in Qt opens a dialog on Windows, and the test waits for a click.
@@ -98,7 +193,7 @@ protected:
     static void TearDownTestSuite() { app.reset(); }
 
     void SetUp() override {
-        RecordProperty("requirements", "CON-01,QR-07");
+        RecordProperty("requirements", "CON-01,FR-11,FR-20,QR-07,UD-99,UD-100");
         window_.setFlags(Qt::ToolTip);
         setSize(kSize);
         window_.create();
@@ -147,19 +242,20 @@ TEST_F(SkyItemTest, TheCrystalIs860PixelsHighInAHeightOf1080) {
     EXPECT_NEAR(rowsWithCrystal(image) / static_cast<double>(image.height()), 860.0 / 1080.0, 0.02);
 }
 
-TEST_F(SkyItemTest, AnotherColourGivesAnotherColourInTheMiddle) {
-    sky().setCrystalColour(QColor{0x2c, 0x62, 0xc8});
-    const auto blue = middle(picture());
-    sky().setCrystalColour(QColor{0xb8, 0x30, 0x48});
-    const auto red = middle(picture());
+TEST_F(SkyItemTest, AnotherColourGivesAnotherColourBesideTheStar) {
+    auto crystal = crystalInTheMiddle(ShardKind::Shard, 1.0);
+    sky().setCrystals({crystal});
+    const auto blue = besideTheStar(picture(), crystal);
+    crystal.colour = kRed;
+    sky().setCrystals({crystal});
+    const auto red = besideTheStar(picture(), crystal);
 
-    EXPECT_GT(blue.blue(), blue.red());
-    EXPECT_GT(red.red(), red.blue());
+    EXPECT_GT(blue.blue, blue.red + 40.0);
+    EXPECT_GT(red.red, red.blue + 40.0);
 }
 
 TEST_F(SkyItemTest, ABlueCrystalHasNoStripesInOtherColours) {
     setSize(kSize * 3);
-    sky().setCrystalColour(QColor{0x2c, 0x62, 0xc8});
     for (const double time : {7.9, 47.0}) {
         sky().setTime(time);
 
@@ -168,16 +264,102 @@ TEST_F(SkyItemTest, ABlueCrystalHasNoStripesInOtherColours) {
 }
 
 // A picture with smooth edges looks the same as a larger one that is made smaller.
-TEST_F(SkyItemTest, TheEdgesAreSmooth) {
+TEST_F(SkyItemTest, OnlyTheDoubleResolutionGivesSmoothEdges) {
     sky().setTime(7.9);
-    const auto image = picture();
+    const auto atDouble = picture();
+    sky().setResolution(1.0);
+    const auto atOne = picture();
+    sky().setResolution(2.0);
     setSize(kSize * 2);
     const auto larger = picture();
 
-    ASSERT_EQ(larger.size(), image.size() * 2);
-    EXPECT_LT(
-        clearlyDifferentPixels(image, larger.scaled(image.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation)),
-        60);
+    ASSERT_EQ(larger.size(), atDouble.size() * 2);
+    const auto smooth = larger.scaled(atDouble.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    EXPECT_LT(clearlyDifferentPixels(atDouble, smooth), clearlyDifferentPixels(atOne, smooth) / 4);
+}
+
+//--- The list of crystals
+
+TEST_F(SkyItemTest, EachCrystalIsAtItsPlaceAndHasItsColour) {
+    auto blue = crystalInTheMiddle(ShardKind::Shard, 1.0);
+    blue.middle = {120.0, 80.0};
+    blue.height = 140.0;
+    auto red = crystalInTheMiddle(ShardKind::Clue, 0.0);
+    red.middle = {360.0, 190.0};
+    red.height = 140.0;
+    red.colour = kRed;
+    sky().setCrystals({blue, red});
+    const auto image = picture();
+
+    const auto atBlue = besideTheStar(image, blue);
+    const auto atRed = besideTheStar(image, red);
+    EXPECT_GT(atBlue.blue, atBlue.red + 40.0);
+    EXPECT_GT(atRed.red, atRed.blue + 20.0);
+    EXPECT_EQ(middle(image), corner(image));
+    EXPECT_EQ(image.pixelColor(120, 190), corner(image));
+    EXPECT_EQ(image.pixelColor(360, 80), corner(image));
+}
+
+TEST_F(SkyItemTest, ALaterCrystalIsInFrontOfAnEarlierOne) {
+    const auto back = crystalInTheMiddle(ShardKind::Container, 1.0);
+    auto front = crystalInTheMiddle(ShardKind::Container, 1.0);
+    front.colour = kRed;
+    sky().setCrystals({front});
+    const auto onlyTheFront = picture();
+    sky().setCrystals({back, front});
+
+    EXPECT_EQ(picture(), onlyTheFront);
+}
+
+TEST_F(SkyItemTest, TheListCanBecomeLongerAndEmpty) {
+    const auto crystal = crystalInTheMiddle(ShardKind::Shard, 1.0);
+    sky().setCrystals({crystal});
+    const auto one = picture();
+    std::vector<Crystal> many(9, crystal);
+    for (std::size_t i = 0; i + 1 < many.size(); ++i) {
+        many[i].middle.setX(50.0 * static_cast<double>(i));
+        many[i].height = 40.0;
+    }
+    sky().setCrystals(many);
+    const auto nine = picture();
+    sky().setCrystals({});
+    const auto none = picture();
+
+    EXPECT_NE(nine, one);
+    EXPECT_EQ(middle(nine), middle(one));
+    EXPECT_EQ(rowsWithCrystal(none), 0);
+}
+
+TEST_F(SkyItemTest, AContainerIsWiderThanAShard) {
+    sky().setCrystals({crystalInTheMiddle(ShardKind::Shard, 0.0)});
+    const auto shard = columnsWithCrystal(picture());
+    sky().setCrystals({crystalInTheMiddle(ShardKind::Container, 0.0)});
+    const auto container = columnsWithCrystal(picture());
+
+    EXPECT_GT(container, shard * 3 / 2);
+}
+
+//--- Resolution
+
+TEST_F(SkyItemTest, CalculatesTwoPixelsInEachDirectionAtFirst) {
+    std::ignore = picture();
+
+    EXPECT_EQ(sky().effectiveColorBufferSize(), kSize * window().effectiveDevicePixelRatio() * 2.0);
+}
+
+TEST_F(SkyItemTest, EachResolutionGivesTheSameSizeAndTheSameColours) {
+    const auto crystal = crystalInTheMiddle(ShardKind::Container, 1.0);
+    sky().setCrystals({crystal});
+    const auto full = picture();
+    const auto expected = besideTheStar(full, crystal);
+    for (const double resolution : {1.0, 0.6}) {
+        sky().setResolution(resolution);
+        const auto image = picture();
+
+        EXPECT_EQ(sky().effectiveColorBufferSize(), (kSize * window().effectiveDevicePixelRatio() * resolution));
+        EXPECT_EQ(image.size(), full.size());
+        EXPECT_LE(largestDifference(besideTheStar(image, crystal), expected), 0.1) << "at " << resolution;
+    }
 }
 
 //--- Motion
@@ -242,6 +424,53 @@ TEST_F(SkyItemTest, AsksForTheNextPictureWhileTheMotionIsOn) {
 
     EXPECT_EQ(pictures, kPictures);
 }
+
+//--- The four gems
+
+struct Gem {
+    std::string name;
+    ShardKind kind;
+};
+
+class GemTest : public SkyItemTest, public ::testing::WithParamInterface<Gem> {
+protected:
+    [[nodiscard]] QImage pictureWithLight(double light) {
+        sky().setCrystals({crystalInTheMiddle(GetParam().kind, light)});
+        return picture();
+    }
+};
+
+TEST_P(GemTest, TheBrightestPlaceOfAFoundGemIsItsMiddle) {
+    sky().setCrystals({crystalInTheMiddle(GetParam().kind, 1.0)});
+    for (int i = 0; i < 8; ++i) {
+        const auto time = 10.0 * i;
+        sky().setTime(time);
+
+        EXPECT_LE(fromTheBrightestPixelsTo(kMiddle, picture()), 0.03 * kHeight) << "at the time " << time;
+    }
+}
+
+TEST_P(GemTest, AGemThatIsNotFoundHasNoWhiteStar) {
+    const auto colour = middle(pictureWithLight(0.0));
+
+    EXPECT_LT(std::min({colour.red(), colour.green(), colour.blue()}), 128);
+}
+
+TEST_P(GemTest, TheLightGoesFromNotFoundToFound) {
+    const auto notFound = pictureWithLight(0.0);
+    const auto between = pictureWithLight(0.5);
+    const auto found = pictureWithLight(1.0);
+
+    EXPECT_GT(brightnessOfTheGlass(notFound), brightness(corner(notFound)));
+    EXPECT_GT(brightnessOfTheGlass(between), brightnessOfTheGlass(notFound));
+    EXPECT_GT(brightnessOfTheGlass(found), brightnessOfTheGlass(between));
+}
+
+INSTANTIATE_TEST_SUITE_P(EachKind, GemTest,
+                         ::testing::Values(Gem{"Shard", ShardKind::Shard}, Gem{"Clue", ShardKind::Clue},
+                                           Gem{"Revelation", ShardKind::Revelation},
+                                           Gem{"Container", ShardKind::Container}),
+                         [](const auto& info) { return info.param.name; });
 
 }  // namespace
 

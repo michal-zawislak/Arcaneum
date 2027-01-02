@@ -2,11 +2,13 @@
 
 #include <rhi/qrhi.h>
 
-#include <QColor>
 #include <QQuickRhiItemRenderer>
+#include <QSizeF>
+#include <cstddef>
 #include <memory>
+#include <vector>
 
-#include "crystal_faces.hpp"
+#include "crystal.hpp"
 
 namespace arcaneum::renderer {
 
@@ -17,13 +19,15 @@ protected:
     void render(QRhiCommandBuffer* commands) override;
 
 private:
+    void makeRoomFor(std::size_t crystals);
+
     QRhi* rhi_ = nullptr;
     std::unique_ptr<QRhiBuffer> uniforms_;
     std::unique_ptr<QRhiShaderResourceBindings> bindings_;
     std::unique_ptr<QRhiGraphicsPipeline> pipeline_;
 
-    CrystalFaces faces_ = cutCrystal();
-    QColor colour_;
+    std::vector<Crystal> crystals_;
+    QSizeF size_;
     double time_ = 0.0;
 };
 
